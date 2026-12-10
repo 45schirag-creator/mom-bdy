@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover"
+    />
+    <title>Editorial Polaroid — Birthday Keepsake</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;1,9..144,400&family=Plus+Jakarta+Sans:wght@400;500;600&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <!-- Cotton-paper grain & sunlit radial ambient -->
+    <div class="editorial-ambient" aria-hidden="true">
+      <div class="sunlit-wash"></div>
+      <div class="cotton-grain"></div>
+    </div>
+
+    <!-- Top Chrome -->
+    <header class="top-bar">
+      <div class="folio-pill">
+        <span class="sienna-dot"></span>
+        <span id="issue-label">Issue No. 03</span>
+      </div>
+      <div class="top-actions">
+        <span class="stage-counter" id="stage-counter">01 / 08</span>
+        <button class="icon-btn" id="audio-toggle" type="button" aria-label="Toggle ambient audio">
+          <svg viewBox="0 0 24 24" class="icon-svg" id="audio-icon-on">
+            <path
+              d="M11 5L6 9H2v6h4l5 4V5zM15.54 8.46a5 5 0 0 1 0 7.07M18.36 5.64a9 9 0 0 1 0 12.73"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.5"
+              stroke-linecap="round"
+            />
+          </svg>
+          <svg viewBox="0 0 24 24" class="icon-svg hidden" id="audio-icon-off">
+            <path
+              d="M11 5L6 9H2v6h4l5 4V5zM22 9l-6 6M16 9l6 6"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.5"
+              stroke-linecap="round"
+            />
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <main class="stage-viewport" id="stage-viewport">
+      <!-- STAGE 1: Cotton Paper Cover + Hold-to-Unseal -->
+      <section class="stage is-active" data-stage="0" aria-label="Cover Folio">
+        <div class="stage-inner center-stack">
+          <p class="eyebrow" id="cover-eyebrow"></p>
+          <h1 class="display-title" id="cover-headline"></h1>
+          <p class="date-italic" id="cover-date"></p>
+          <p class="body-copy narrow" id="cover-subtitle"></p>
+
+          <div
+            class="cover-hold-wrap"
+            id="cover-hold-target"
+            data-no-swipe
+            role="button"
+            tabindex="0"
+            aria-label="Press and hold 1.2 seconds to open the keepsake folio"
+          >
+            <svg class="hold-svg" viewBox="0 0 156 156">
+              <circle class="hold-track" cx="78" cy="78" r="64" />
+              <circle class="hold-ring" id="cover-hold-ring" cx="78" cy="78" r="64" />
+            </svg>
+            <div class="hold-seal-core">
+              <span class="hold-monogram" id="cover-monogram">M</span>
+              <span class="hold-text" id="cover-hold-label">HOLD TO OPEN</span>
+            </div>
+          </div>
+
+          <div class="cover-actions">
+            <span class="micro-hint" id="cover-hold-hint"></span>
+            <button class="text-link-btn" id="cover-skip-btn" type="button">Or tap here to enter →</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- STAGE 2: Draggable & Flippable Polaroid Stack -->
+      <section class="stage" data-stage="1" aria-label="Polaroid Stack">
+        <div class="stage-inner center-stack">
+          <p class="eyebrow" id="polaroid-eyebrow"></p>
+          <h2 class="section-title" id="polaroid-title"></h2>
+          <p class="micro-hint" id="polaroid-instruction"></p>
+
+          <div class="polaroid-deck" id="polaroid-deck" data-no-swipe></div>
+
+          <div class="deck-controls" data-no-swipe>
+            <button class="ink-ghost-btn" id="deck-prev" type="button">Prev Card</button>
+            <span class="frame-readout" id="deck-counter">01 / 04</span>
+            <button class="ink-ghost-btn" id="deck-next" type="button">Next Card</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- STAGE 3: Editorial Pull-Quote & Keepsake Slips -->
+      <section class="stage" data-stage="2" aria-label="Marginalia">
+        <div class="stage-inner center-stack">
+          <p class="eyebrow" id="slips-eyebrow"></p>
+          <h2 class="section-title" id="slips-title"></h2>
+          <blockquote class="editorial-quote" id="slips-quote"></blockquote>
+          <div class="slips-grid" id="slips-grid" data-no-swipe></div>
+        </div>
+      </section>
+
+      <!-- STAGE 4: Real Mic Candle Blow + Live Radial Breath Meter -->
+      <section class="stage" data-stage="3" aria-label="Birthday Candle">
+        <div class="stage-inner center-stack">
+          <p class="eyebrow" id="candle-eyebrow"></p>
+          <h2 class="section-title" id="candle-title"></h2>
+          <p class="body-copy narrow" id="candle-subtitle"></p>
+
+          <div class="candle-meter-stage" data-no-swipe>
+            <!-- Live radial breath intensity gauge -->
+            <svg class="breath-arc-svg" viewBox="0 0 220 220" aria-hidden="true">
+              <circle class="arc-bg" cx="110" cy="110" r="96" />
+              <circle class="arc-live" id="arc-live" cx="110" cy="110" r="96" />
+              <circle class="arc-sustain" id="arc-sustain" cx="110" cy="110" r="86" />
+            </svg>
+
+            <div
+              class="candle-interactive"
+              id="candle-hold-zone"
+              role="button"
+              tabindex="0"
+              aria-label="Hold flame for 2 seconds to blow out candle"
+            >
+              <div class="smoke-group" id="smoke-group" aria-hidden="true">
+                <span class="smoke-wisp"></span>
+                <span class="smoke-wisp"></span>
+                <span class="smoke-wisp"></span>
+              </div>
+              <div class="flame-idle">
+                <div class="flame-wrap" id="flame-wrap">
+                  <div class="flame-outer"></div>
+                  <div class="flame-inner"></div>
+                </div>
+              </div>
+              <div class="wick"></div>
+              <div class="beeswax-candle"></div>
+            </div>
+          </div>
+
+          <div class="candle-actions" data-no-swipe>
+            <button class="sienna-btn compact" id="mic-enable-btn" type="button">
+              <span id="mic-btn-text">Enable Live Breath Mic</span>
+            </button>
+            <span class="micro-hint" id="candle-status-text">
+              Hold flame 2s or enable live breath meter
+            </span>
+          </div>
+          <p class="wish-quote hidden" id="wish-quote"></p>
+        </div>
+      </section>
+
+      <!-- STAGE 5: Scratch-Off Gift Pass -->
+      <section class="stage" data-stage="4" aria-label="Scratch Gift Pass">
+        <div class="stage-inner center-stack">
+          <p class="eyebrow" id="scratch-eyebrow"></p>
+          <h2 class="section-title" id="scratch-title"></h2>
+          <p class="micro-hint" id="scratch-instruction"></p>
+
+          <div class="scratch-frame" id="scratch-frame" data-no-swipe>
+            <div class="scratch-underneath">
+              <span class="voucher-badge" id="scratch-badge"></span>
+              <h3 class="voucher-title" id="scratch-reveal-title"></h3>
+              <p class="voucher-detail" id="scratch-reveal-detail"></p>
+              <span class="voucher-code" id="scratch-code"></span>
+            </div>
+            <canvas class="scratch-canvas" id="scratch-canvas"></canvas>
+          </div>
+          <p class="micro-hint" id="scratch-progress-label">0% uncovered</p>
+        </div>
+      </section>
+
+      <!-- STAGE 6: Multi-Page Unfolding Wax-Seal Letter -->
+      <section class="stage" data-stage="5" aria-label="Multi-Page Letter">
+        <div class="stage-inner center-stack">
+          <p class="eyebrow" id="letter-eyebrow"></p>
+          <h2 class="section-title" id="letter-title"></h2>
+          <p class="micro-hint" id="letter-instruction"></p>
+
+          <div class="letter-folio-stage" data-no-swipe>
+            <div class="cotton-envelope" id="wax-envelope">
+              <div class="envelope-crease"></div>
+              <button class="sienna-seal-btn" id="wax-seal-btn" type="button" aria-label="Break wax seal">
+                <span class="seal-rim"></span>
+                <span class="seal-initial" id="wax-initial">M</span>
+              </button>
+            </div>
+
+            <div class="folio-book hidden" id="folio-book">
+              <div class="folio-page is-current" id="letter-page-0">
+                <div class="page-top-meta">
+                  <span id="p0-label"></span>
+                  <span id="p0-date"></span>
+                </div>
+                <h3 class="page-heading" id="p0-heading"></h3>
+                <div class="page-scroll" id="p0-body"></div>
+                <div class="page-footer-nav">
+                  <button class="sienna-btn compact" id="to-page-1" type="button"></button>
+                </div>
+              </div>
+
+              <div class="folio-page hidden" id="letter-page-1">
+                <div class="page-top-meta">
+                  <span id="p1-label"></span>
+                  <span id="p1-date"></span>
+                </div>
+                <h3 class="page-heading" id="p1-heading"></h3>
+                <div class="page-scroll" id="p1-body"></div>
+                <div class="page-signoff">
+                  <span id="p1-closing"></span>
+                  <strong class="sign-ink" id="p1-signature"></strong>
+                </div>
+                <div class="page-footer-nav">
+                  <button class="ink-ghost-btn" id="to-page-0" type="button"></button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- STAGE 7: 9:16 Editorial Portrait Keepsake Export -->
+      <section class="stage" data-stage="6" aria-label="Portrait Keepsake Export">
+        <div class="stage-inner center-stack">
+          <p class="eyebrow" id="export-eyebrow"></p>
+          <h2 class="section-title" id="export-title"></h2>
+          <p class="body-copy narrow" id="export-subtitle"></p>
+
+          <div class="export-frame" data-no-swipe>
+            <canvas id="editorial-card-canvas" class="editorial-card-canvas" width="540" height="960"></canvas>
+          </div>
+
+          <div class="export-actions" data-no-swipe>
+            <button class="sienna-btn compact" id="download-card-btn" type="button">
+              <span id="download-btn-text">Download 9:16 Card</span>
+            </button>
+            <button class="ink-ghost-btn" id="share-card-btn" type="button">Share Card</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- STAGE 8: Colophon Finale -->
+      <section class="stage" data-stage="7" aria-label="Colophon">
+        <div class="stage-inner center-stack">
+          <p class="eyebrow" id="colophon-eyebrow"></p>
+          <h2 class="display-title small" id="colophon-title"></h2>
+          <p class="body-copy narrow" id="colophon-dedication"></p>
+
+          <div class="colophon-card" id="colophon-meta"></div>
+
+          <button class="sienna-btn compact" id="replay-btn" type="button">Re-read from Cover</button>
+        </div>
+      </section>
+    </main>
+
+    <footer class="bottom-bar">
+      <button class="nav-btn" id="prev-stage-btn" type="button">Prev</button>
+      <div class="progress-dots" id="progress-dots" role="tablist" aria-label="Chapters"></div>
+      <button class="nav-btn primary" id="next-stage-btn" type="button">Next</button>
+    </footer>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
+    <script src="config.js"></script>
+    <script src="app.js"></script>
+  </body>
+</html>

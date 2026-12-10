@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover"
+    />
+    <title>Obsidian &amp; Gold — Birthday Keepsake</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500;600&family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400&family=Plus+Jakarta+Sans:wght@300;400;500;600&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <div class="obsidian-ambient" aria-hidden="true">
+      <div class="gold-halo halo-top"></div>
+      <div class="gold-halo halo-bottom"></div>
+      <div class="hairline-grid"></div>
+      <div class="grain-overlay"></div>
+    </div>
+
+    <header class="top-bar">
+      <div class="brand-pill">
+        <span class="gold-diamond"></span>
+        <span id="edition-label">Obsidian Edition</span>
+      </div>
+      <div class="top-actions">
+        <span class="stage-counter" id="stage-counter">01 / 08</span>
+        <button class="icon-btn" id="audio-toggle" type="button" aria-label="Toggle ambient audio">
+          <svg viewBox="0 0 24 24" class="icon-svg" id="audio-icon-on">
+            <path
+              d="M11 5L6 9H2v6h4l5 4V5zM15.54 8.46a5 5 0 0 1 0 7.07M18.36 5.64a9 9 0 0 1 0 12.73"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.5"
+              stroke-linecap="round"
+            />
+          </svg>
+          <svg viewBox="0 0 24 24" class="icon-svg hidden" id="audio-icon-off">
+            <path
+              d="M11 5L6 9H2v6h4l5 4V5zM22 9l-6 6M16 9l6 6"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.5"
+              stroke-linecap="round"
+            />
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <main class="stage-viewport" id="stage-viewport">
+      <!-- STAGE 1: Obsidian Monogram Opening -->
+      <section class="stage is-active" data-stage="0" aria-label="Opening">
+        <div class="stage-inner center-stack">
+          <p class="eyebrow" id="intro-eyebrow"></p>
+          <div class="crest-frame">
+            <div class="crest-inner">
+              <span class="crest-letter" id="intro-monogram">M</span>
+            </div>
+          </div>
+          <h1 class="display-title" id="intro-headline"></h1>
+          <p class="date-tag" id="intro-date"></p>
+          <p class="body-copy narrow" id="intro-subtitle"></p>
+          <button class="gold-btn" id="start-btn" type="button">
+            <span id="intro-cta">Enter the Vault</span>
+            <span class="btn-line"></span>
+          </button>
+        </div>
+      </section>
+
+      <!-- STAGE 2: Bento Animated Memory Stats -->
+      <section class="stage" data-stage="1" aria-label="Memory Stats">
+        <div class="stage-inner center-stack">
+          <p class="eyebrow" id="stats-eyebrow"></p>
+          <h2 class="section-title" id="stats-title"></h2>
+          <div class="bento-grid" id="bento-grid"></div>
+        </div>
+      </section>
+
+      <!-- STAGE 3: 3D Flippable Vault Memory Deck -->
+      <section class="stage" data-stage="2" aria-label="Vault Memory Deck">
+        <div class="stage-inner center-stack">
+          <p class="eyebrow" id="vault-eyebrow"></p>
+          <h2 class="section-title" id="vault-title"></h2>
+          <p class="micro-hint" id="vault-instruction"></p>
+
+          <div class="vault-carousel" data-no-swipe>
+            <div class="vault-card-scene" id="vault-card-scene" role="button" tabindex="0">
+              <div class="vault-card-3d" id="vault-card-3d">
+                <div class="vault-face vault-front">
+                  <div class="vault-art" id="vault-art"></div>
+                  <div class="vault-front-meta">
+                    <span class="vault-tag" id="vault-tag"></span>
+                    <h3 class="vault-card-title" id="vault-card-title"></h3>
+                  </div>
+                </div>
+                <div class="vault-face vault-back">
+                  <span class="vault-tag" id="vault-back-heading"></span>
+                  <p class="vault-back-text" id="vault-back-text"></p>
+                  <span class="micro-hint">Tap to turn over</span>
+                </div>
+              </div>
+            </div>
+            <div class="vault-controls">
+              <button class="ghost-btn" id="vault-prev" type="button">Prev</button>
+              <span class="frame-readout" id="vault-counter">01 / 03</span>
+              <button class="ghost-btn" id="vault-next" type="button">Next</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- STAGE 4: Calibrated Mic Candle Blow -->
+      <section class="stage" data-stage="3" aria-label="Birthday Candle">
+        <div class="stage-inner center-stack">
+          <p class="eyebrow" id="candle-eyebrow"></p>
+          <h2 class="section-title" id="candle-title"></h2>
+          <p class="body-copy narrow" id="candle-subtitle"></p>
+
+          <div class="candle-stage" data-no-swipe>
+            <div class="candle-glow" id="candle-glow"></div>
+            <div
+              class="candle-interactive"
+              id="candle-hold-zone"
+              role="button"
+              tabindex="0"
+              aria-label="Hold flame for 2 seconds to blow out candle"
+            >
+              <div class="smoke-group" id="smoke-group" aria-hidden="true">
+                <span class="smoke-wisp"></span>
+                <span class="smoke-wisp"></span>
+                <span class="smoke-wisp"></span>
+              </div>
+              <div class="flame-idle">
+                <div class="flame-wrap" id="flame-wrap">
+                  <div class="flame-outer"></div>
+                  <div class="flame-inner"></div>
+                </div>
+              </div>
+              <div class="wick"></div>
+              <div class="candle-pillar">
+                <div class="gold-band"></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="candle-controls" data-no-swipe>
+            <button class="gold-btn compact" id="mic-enable-btn" type="button">
+              <span id="mic-btn-text">Calibrate &amp; Enable Mic</span>
+            </button>
+            <div class="breath-meter">
+              <span class="breath-label" id="candle-status-text">Hold flame 2s or calibrate mic</span>
+              <div class="breath-track">
+                <div class="breath-fill" id="breath-fill"></div>
+              </div>
+            </div>
+          </div>
+          <p class="wish-quote hidden" id="wish-quote"></p>
+        </div>
+      </section>
+
+      <!-- STAGE 5: Floating Wish Lantern Release -->
+      <section class="stage" data-stage="4" aria-label="Wish Lantern">
+        <div class="stage-inner center-stack">
+          <p class="eyebrow" id="lantern-eyebrow"></p>
+          <h2 class="section-title" id="lantern-title"></h2>
+          <p class="body-copy narrow" id="lantern-subtitle"></p>
+
+          <div class="wish-chips" id="wish-chips" data-no-swipe></div>
+          <input
+            type="text"
+            class="wish-input"
+            id="wish-input"
+            maxlength="64"
+            placeholder="Write your wish…"
+            data-no-swipe
+          />
+
+          <div class="lantern-sky" id="lantern-sky" data-no-swipe>
+            <div class="lantern-track-hint" id="lantern-hint">↑ Drag lantern upward to release</div>
+            <div class="lantern-object" id="lantern-object" role="button" tabindex="0">
+              <div class="lantern-glow"></div>
+              <div class="lantern-body">
+                <span class="lantern-rib"></span>
+                <span class="lantern-wish-preview" id="lantern-wish-preview"></span>
+                <span class="lantern-flame"></span>
+              </div>
+            </div>
+          </div>
+          <button class="ghost-btn compact" id="lantern-release-btn" type="button" data-no-swipe>
+            Release Lantern
+          </button>
+        </div>
+      </section>
+
+      <!-- STAGE 6: Champagne Gold Scratch-Off Card -->
+      <section class="stage" data-stage="5" aria-label="Scratch Pass">
+        <div class="stage-inner center-stack">
+          <p class="eyebrow" id="scratch-eyebrow"></p>
+          <h2 class="section-title" id="scratch-title"></h2>
+          <p class="micro-hint" id="scratch-instruction"></p>
+
+          <div class="scratch-frame" id="scratch-frame" data-no-swipe>
+            <div class="scratch-reveal">
+              <span class="voucher-badge" id="scratch-badge"></span>
+              <h3 class="voucher-title" id="scratch-reveal-title"></h3>
+              <p class="voucher-detail" id="scratch-reveal-detail"></p>
+              <span class="voucher-code" id="scratch-code"></span>
+            </div>
+            <canvas class="scratch-canvas" id="scratch-canvas"></canvas>
+          </div>
+          <p class="micro-hint" id="scratch-progress-label">0% uncovered</p>
+        </div>
+      </section>
+
+      <!-- STAGE 7: Embossed Gold Wax-Seal Letter -->
+      <section class="stage" data-stage="6" aria-label="Gold Wax Seal Letter">
+        <div class="stage-inner center-stack">
+          <p class="eyebrow" id="letter-eyebrow"></p>
+          <h2 class="section-title" id="letter-title"></h2>
+          <p class="micro-hint" id="letter-instruction"></p>
+
+          <div class="envelope-stage" data-no-swipe>
+            <div class="obsidian-envelope" id="wax-envelope">
+              <div class="envelope-flap"></div>
+              <button class="gold-seal-btn" id="wax-seal-btn" type="button" aria-label="Break wax seal">
+                <span class="seal-ring"></span>
+                <span class="seal-initial" id="wax-initial">M</span>
+              </button>
+            </div>
+
+            <article class="vellum-letter hidden" id="vellum-letter">
+              <div class="letter-head">
+                <span class="letter-salutation" id="letter-heading"></span>
+                <span class="letter-date" id="letter-date"></span>
+              </div>
+              <div class="letter-scroll" id="letter-paragraphs"></div>
+              <div class="letter-foot">
+                <span id="letter-closing"></span>
+                <strong class="letter-sign" id="letter-signature"></strong>
+              </div>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <!-- STAGE 8: 9:16 Keepsake Card Download / Share -->
+      <section class="stage" data-stage="7" aria-label="9:16 Keepsake Card">
+        <div class="stage-inner center-stack">
+          <p class="eyebrow" id="keepsake-eyebrow"></p>
+          <h2 class="section-title" id="keepsake-title"></h2>
+          <p class="body-copy narrow" id="keepsake-subtitle"></p>
+
+          <div class="keepsake-preview-wrap" data-no-swipe>
+            <canvas id="keepsake-canvas" class="keepsake-preview-canvas" width="540" height="960"></canvas>
+          </div>
+
+          <div class="keepsake-actions" data-no-swipe>
+            <button class="gold-btn compact" id="download-card-btn" type="button">
+              <span id="download-btn-text">Download 9:16 PNG</span>
+            </button>
+            <button class="ghost-btn" id="share-card-btn" type="button">Share Keepsake</button>
+            <button class="ghost-btn" id="replay-btn" type="button">Replay</button>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="bottom-bar">
+      <button class="nav-btn" id="prev-stage-btn" type="button">Prev</button>
+      <div class="progress-dots" id="progress-dots" role="tablist" aria-label="Scenes"></div>
+      <button class="nav-btn primary" id="next-stage-btn" type="button">Next</button>
+    </footer>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
+    <script src="config.js"></script>
+    <script src="app.js"></script>
+  </body>
+</html>
