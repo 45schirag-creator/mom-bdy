@@ -39,7 +39,7 @@ window.BIRTHDAY_CONFIG = {
     eyebrow: "Private Screening · 26 Dec 1987",
     headline: "Happy Birthday, Maa",
     subtitle:
-      "Aaj ki shaam sirf aapke naam, Radhika Maa. Kuch chhote pal, aur woh dil ki baatein jo hum roz keh nahi paate.",
+      "Aaj ki shaam sirf aapke naam, Maa. Kuch chhote pal, aur woh dil ki baatein jo hum roz keh nahi paate.",
     ctaLabel: "Shuru Karein",
   },
 
@@ -138,13 +138,13 @@ window.BIRTHDAY_CONFIG = {
     title: "Chitthi Kholein",
     instruction: "Letter padhne ke liye laal wax seal par tap karein.",
     sealInitial: "R",
-    heading: "Pyaari Maa (Radhika),",
+    heading: "Pyaari Maa,",
     date: "26 December",
     paragraphs: [
       "26 December 1987 ko duniya mein ek aisi roshni aayi thi, jisne aage chalkar humare poore ghar ko roshan kar diya. Shayad hum roz thank you nahi keh paate, kyunki aapka saath hona itna apna lagta hai ki hum bhool jaate hain iske peeche aapki kitni mehnat, tyaag aur sabr chhupa hota hai.",
       "Har chhoti chinta khud par le lena, apni thakaan chhupakar humari har khushi ka khayal rakhna, aur har mushkil mein chupchaap humari dhaal ban jaana — yeh sirf aap hi kar sakti hain, Maa.",
       "Aapne hamesha sabko pehle rakha hai, par aaj ke din bas itna yaad dilana tha ki aap humari sirf taaqat nahi, is ghar ki dhadkan aur sabse sukoon bhari jagah hain.",
-      "Janamdin ki dil se badhai, Radhika Maa. Ishwar kare aapki muskaan kabhi kam na ho aur har aane wala kal aapko dher saara sukoon de.",
+      "Janamdin ki dil se badhai, Maa. Ishwar kare aapki muskaan kabhi kam na ho aur har aane wala kal aapko dher saara sukoon de.",
     ],
     closing: "Hamesha aapke pyaar aur aashirwad ke saath,",
     signature: "Aapka Parivaar",
@@ -152,9 +152,10 @@ window.BIRTHDAY_CONFIG = {
 
   finale: {
     eyebrow: "Finale · Dil Ki Baat",
-    title: "Happy Birthday, Radhika Maa",
+    title: "Happy Birthday, Maa",
     subtitle:
       "Yeh toh bas ek chhoti si koshish thi — jo aapne humare liye kiya hai uske saamne lafz bhi kam pad jaate hain.",
+    cakeHint: "Tap to Cut the Cake",
     encoreButtonLabel: "Dil Se Ek Aakhri Baat",
     postscriptLabel: "EK AAKHRI VAADA",
     postscript:

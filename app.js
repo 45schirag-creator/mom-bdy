@@ -445,6 +445,9 @@
     document.getElementById("finale-eyebrow").textContent = C.finale.eyebrow;
     document.getElementById("finale-title").textContent = C.finale.title;
     document.getElementById("finale-subtitle").textContent = C.finale.subtitle;
+    if (C.finale.cakeHint) {
+      document.getElementById("cake-hint").textContent = C.finale.cakeHint;
+    }
     document.getElementById("encore-btn-label").textContent = C.finale.encoreButtonLabel;
     document.getElementById("finale-postscript-label").textContent = C.finale.postscriptLabel;
     document.getElementById("finale-postscript").textContent = C.finale.postscript;
@@ -1175,10 +1178,54 @@
   /* ------------------------------------------------------------------------
    * 12. Stage 8: Psychological Peak-End Encore + 9:16 Keepsake PNG Export
    * --------------------------------------------------------------------- */
+  const cakeStage = document.getElementById("cake-stage");
+  const cakeSlice = document.getElementById("cake-slice");
+  const cakeKnife = document.getElementById("cake-knife");
+  const cakeHint = document.getElementById("cake-hint");
   const encoreBtn = document.getElementById("encore-reveal-btn");
   const finalePlaque = document.getElementById("finale-plaque");
   const saveKeepsakeBtn = document.getElementById("save-keepsake-btn");
+  let cakeCut = false;
   let encoreRevealed = false;
+
+  function triggerCakeCut() {
+    if (cakeCut) return;
+    cakeCut = true;
+    haptic(18);
+    AudioEngine.playEncoreChord();
+
+    const tl = gsap.timeline();
+    tl.set(cakeKnife, { opacity: 1, y: -18 })
+      .to(cakeKnife, { y: 24, duration: 0.42, ease: "power2.inOut" })
+      .to(cakeKnife, { opacity: 0, duration: 0.25 })
+      .to(cakeSlice, { x: 22, y: 10, rotation: 8, duration: 0.65, ease: "power3.out" }, "-=0.15")
+      .to(cakeHint, { opacity: 0, duration: 0.25 }, "<")
+      .call(() => {
+        cakeHint.classList.add("hidden");
+        encoreBtn.classList.remove("hidden");
+        gsap.fromTo(encoreBtn, { opacity: 0, y: 10, scale: 0.94 }, { opacity: 1, y: 0, scale: 1, duration: 0.45, ease: "power2.out" });
+      });
+
+    if (typeof confetti === "function") {
+      confetti({
+        particleCount: 38,
+        spread: 65,
+        startVelocity: 22,
+        gravity: 0.5,
+        scalar: 0.8,
+        origin: { y: 0.48 },
+        colors: ["#e6a95b", "#f3ece4", "#c88642"],
+      });
+    }
+  }
+
+  cakeStage.addEventListener("click", triggerCakeCut);
+  cakeStage.addEventListener("keydown", (e) => {
+    if (e.key === "Enter" || e.key === " ") {
+      e.preventDefault();
+      triggerCakeCut();
+    }
+  });
 
   encoreBtn.addEventListener("click", () => {
     if (encoreRevealed) return;
@@ -1370,9 +1417,14 @@
     linenLetter.classList.add("hidden");
     AudioEngine.unduck();
 
-    // Stage 8: Encore Finale
+    // Stage 8: Cake & Encore Finale
+    cakeCut = false;
+    gsap.set(cakeSlice, { x: 0, y: 0, rotation: 0 });
+    gsap.set(cakeKnife, { opacity: 0, y: 0 });
+    cakeHint.classList.remove("hidden");
+    gsap.set(cakeHint, { opacity: 1 });
     encoreRevealed = false;
-    encoreBtn.classList.remove("hidden");
+    encoreBtn.classList.add("hidden");
     gsap.set(encoreBtn, { scale: 1, opacity: 1 });
     finalePlaque.classList.add("hidden");
     saveKeepsakeBtn.classList.add("hidden");

@@ -301,7 +301,52 @@
           <h2 class="display-title small" id="finale-title"></h2>
           <p class="body-copy narrow" id="finale-subtitle"></p>
 
-          <button class="encore-medallion" id="encore-reveal-btn" type="button" data-no-swipe>
+          <div
+            class="cake-stage"
+            id="cake-stage"
+            data-no-swipe
+            role="button"
+            tabindex="0"
+            aria-label="Tap to cut the birthday cake"
+          >
+            <svg viewBox="0 0 220 150" class="cake-svg" aria-hidden="true">
+              <defs>
+                <linearGradient id="cakeVelvet" x1="0" y1="0" x2="1" y2="1">
+                  <stop offset="0%" stop-color="#4e1620" />
+                  <stop offset="100%" stop-color="#240b10" />
+                </linearGradient>
+                <linearGradient id="cakeGold" x1="0" y1="0" x2="1" y2="0">
+                  <stop offset="0%" stop-color="#c88642" />
+                  <stop offset="50%" stop-color="#ffe0a3" />
+                  <stop offset="100%" stop-color="#e6a95b" />
+                </linearGradient>
+              </defs>
+              <!-- Plate -->
+              <ellipse cx="110" cy="130" rx="88" ry="12" fill="rgba(230,169,91,0.12)" stroke="url(#cakeGold)" stroke-width="1.2" />
+              <!-- Main Cake Body (Left/Center) -->
+              <path d="M48 76 L48 118 Q110 132 146 122 L146 80 Z" fill="url(#cakeVelvet)" stroke="rgba(230,169,91,0.35)" stroke-width="1" />
+              <ellipse cx="110" cy="76" rx="62" ry="14" fill="#3a1017" stroke="url(#cakeGold)" stroke-width="1.2" />
+              <!-- Gold Ribbon & Pearls -->
+              <path d="M48 100 Q110 113 146 104" fill="none" stroke="url(#cakeGold)" stroke-width="1.6" opacity="0.85" />
+              <!-- Cuttable Right Slice -->
+              <g id="cake-slice">
+                <path d="M146 80 L146 122 Q165 118 172 114 L172 76 Z" fill="url(#cakeVelvet)" stroke="url(#cakeGold)" stroke-width="1.1" />
+                <path d="M146 80 L172 76 L110 76 Z" fill="#5e1b26" stroke="url(#cakeGold)" stroke-width="1" />
+                <path d="M146 104 Q165 100 172 96" fill="none" stroke="url(#cakeGold)" stroke-width="1.6" />
+              </g>
+              <!-- Minimalist Topper Candle/Spark -->
+              <rect x="108" y="48" width="4" height="24" rx="2" fill="url(#cakeGold)" />
+              <circle cx="110" cy="43" r="4" fill="#ffe0a3" opacity="0.95" />
+              <!-- Sleek Knife -->
+              <g id="cake-knife" opacity="0">
+                <path d="M150 22 L154 78 L146 78 Z" fill="url(#cakeGold)" />
+                <rect x="148.5" y="10" width="3" height="14" rx="1.5" fill="#f3ece4" />
+              </g>
+            </svg>
+            <span class="micro-hint cake-hint" id="cake-hint">Tap to Cut the Cake</span>
+          </div>
+
+          <button class="encore-medallion hidden" id="encore-reveal-btn" type="button" data-no-swipe>
             <span class="encore-pulse"></span>
             <span class="encore-text" id="encore-btn-label">One Last Thing — Tap to Reveal</span>
           </button>
