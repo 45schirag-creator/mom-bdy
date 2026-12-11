@@ -16,27 +16,27 @@
    * --------------------------------------------------------------------- */
   function buildArtworkSVG(theme) {
     const palettes = {
-      "dawn-lamp": ["#241217", "#e6a95b", "#7e1f29"],
-      "horizon-moon": ["#16101a", "#d9a76a", "#4b2c3b"],
-      "velvet-table": ["#210e13", "#eab76e", "#5b1922"],
-      "botanical-gold": ["#191114", "#dfac64", "#3b2820"],
+      "dawn-lamp": ["#F6EFE4", "#C59B5F", "#7A2E3A"],
+      "horizon-moon": ["#F3EBE0", "#C59B5F", "#6B534A"],
+      "velvet-table": ["#FAF6F0", "#C59B5F", "#7A2E3A"],
+      "botanical-gold": ["#F5EDE0", "#B88C4F", "#6B534A"],
     };
     const [bg, gold, accent] = palettes[theme] || palettes["dawn-lamp"];
     return `
       <svg viewBox="0 0 400 300" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid slice">
         <defs>
           <radialGradient id="g-${theme}" cx="50%" cy="38%" r="60%">
-            <stop offset="0%" stop-color="${gold}" stop-opacity="0.48"/>
-            <stop offset="55%" stop-color="${accent}" stop-opacity="0.32"/>
+            <stop offset="0%" stop-color="${gold}" stop-opacity="0.34"/>
+            <stop offset="55%" stop-color="${accent}" stop-opacity="0.16"/>
             <stop offset="100%" stop-color="${bg}" stop-opacity="1"/>
           </radialGradient>
         </defs>
         <rect width="400" height="300" fill="${bg}"/>
         <rect width="400" height="300" fill="url(#g-${theme})"/>
-        <circle cx="200" cy="118" r="52" fill="none" stroke="${gold}" stroke-opacity="0.45" stroke-width="1.2"/>
-        <circle cx="200" cy="118" r="78" fill="none" stroke="${gold}" stroke-opacity="0.2" stroke-dasharray="4 6"/>
-        <path d="M90 245 Q200 170 310 245" fill="none" stroke="${gold}" stroke-opacity="0.55" stroke-width="1.4"/>
-        <path d="M135 245 Q200 198 265 245" fill="none" stroke="#f3ece4" stroke-opacity="0.3" stroke-width="1"/>
+        <circle cx="200" cy="118" r="52" fill="none" stroke="${gold}" stroke-opacity="0.55" stroke-width="1.2"/>
+        <circle cx="200" cy="118" r="78" fill="none" stroke="${accent}" stroke-opacity="0.25" stroke-dasharray="4 6"/>
+        <path d="M90 245 Q200 170 310 245" fill="none" stroke="${gold}" stroke-opacity="0.6" stroke-width="1.4"/>
+        <path d="M135 245 Q200 198 265 245" fill="none" stroke="${accent}" stroke-opacity="0.35" stroke-width="1"/>
         <circle cx="200" cy="118" r="14" fill="${gold}" fill-opacity="0.82"/>
       </svg>`;
   }
@@ -95,7 +95,7 @@
         if (m.x > w + 10) m.x = -10;
         ctx.beginPath();
         ctx.arc(m.x, m.y, m.r, 0, Math.PI * 2);
-        ctx.fillStyle = `rgba(243, 210, 150, ${m.alpha})`;
+        ctx.fillStyle = `rgba(197, 155, 95, ${m.alpha * 0.85})`;
         ctx.fill();
       });
       requestAnimationFrame(draw);
@@ -166,18 +166,27 @@
     function init() {
       if (ctx) return;
       const AudioCtx = window.AudioContext || window.webkitAudioContext;
-      if (!AudioCtx) return;
-      ctx = new AudioCtx();
-      masterGain = ctx.createGain();
-      masterGain.gain.value = 0.0001;
-      masterGain.connect(ctx.destination);
+      if (AudioCtx) {
+        ctx = new AudioCtx();
+        masterGain = ctx.createGain();
+        masterGain.gain.value = 0.0001;
+        masterGain.connect(ctx.destination);
+      }
 
       if (C.musicPath) {
         audioEl = new Audio(C.musicPath);
         audioEl.loop = true;
-        audioEl.crossOrigin = "anonymous";
-        mediaSource = ctx.createMediaElementSource(audioEl);
-        mediaSource.connect(masterGain);
+        audioEl.preload = "auto";
+        if (ctx && masterGain) {
+          try {
+            mediaSource = ctx.createMediaElementSource(audioEl);
+            mediaSource.connect(masterGain);
+          } catch (_) {
+            audioEl.volume = baseVolume;
+          }
+        } else {
+          audioEl.volume = baseVolume;
+        }
         audioEl.addEventListener("error", buildWarmPad);
       } else {
         buildWarmPad();
@@ -214,15 +223,21 @@
       });
     }
 
-    async function start() {
+    function start() {
       init();
-      if (!ctx) return;
-      if (ctx.state === "suspended") await ctx.resume();
-      if (audioEl) {
-        audioEl.play().catch(() => buildWarmPad());
+      if (ctx && ctx.state === "suspended") {
+        ctx.resume().catch(() => {});
       }
-      masterGain.gain.cancelScheduledValues(ctx.currentTime);
-      masterGain.gain.linearRampToValueAtTime(baseVolume, ctx.currentTime + 0.9);
+      if (audioEl) {
+        const playPromise = audioEl.play();
+        if (playPromise && typeof playPromise.catch === "function") {
+          playPromise.catch(() => buildWarmPad());
+        }
+      }
+      if (ctx && masterGain) {
+        masterGain.gain.cancelScheduledValues(ctx.currentTime);
+        masterGain.gain.linearRampToValueAtTime(baseVolume, ctx.currentTime + 0.9);
+      }
       isPlaying = true;
       updateToggleUI();
     }
@@ -333,7 +348,7 @@
       document.getElementById("audio-icon-off").classList.toggle("hidden", isPlaying);
     }
 
-    return { start, toggle, duck, unduck, playBreathExtinguishChime, playEncoreChord };
+    return { start, toggle, duck, unduck, playBreathExtinguishChime, playEncoreChord, syncUI: updateToggleUI };
   })();
 
   /* ------------------------------------------------------------------------
@@ -345,7 +360,7 @@
     document.getElementById("intro-eyebrow").textContent = C.intro.eyebrow;
     document.getElementById("intro-monogram").textContent = initial;
     document.getElementById("intro-headline").textContent = C.intro.headline;
-    document.getElementById("intro-milestone").textContent = `${C.milestoneLabel} · ${C.dateLabel}`;
+    document.getElementById("intro-milestone").textContent = C.milestoneLabel;
     document.getElementById("intro-subtitle").textContent = C.intro.subtitle;
     document.getElementById("intro-cta").textContent = C.intro.ctaLabel;
 
@@ -356,49 +371,46 @@
     }
     document.getElementById("prev-stage-btn").textContent = U.prevLabel || "Prev";
     document.getElementById("next-stage-btn").textContent = U.nextLabel || "Next";
-    document.getElementById("reel-prev").textContent = U.prevLabel || "Prev";
-    document.getElementById("reel-next").textContent = U.nextLabel || "Next";
 
     document.getElementById("hold-eyebrow").textContent = C.holdStage.eyebrow;
     document.getElementById("hold-title").textContent = C.holdStage.title;
     document.getElementById("hold-instruction").textContent = C.holdStage.instruction;
     document.getElementById("aura-status").textContent = U.holdBadge || "HOLD";
-    document.getElementById("hold-feedback").textContent = U.holdIdleHint || "1.2s hold";
+    document.getElementById("hold-feedback").textContent = U.holdIdleHint !== undefined ? U.holdIdleHint : "";
 
     document.getElementById("reel-eyebrow").textContent = C.filmReel.eyebrow;
     document.getElementById("reel-title").textContent = C.filmReel.title;
     document.getElementById("reel-subtitle").textContent = C.filmReel.subtitle;
 
     const track = document.getElementById("film-track");
-    C.filmReel.frames.forEach((frame) => {
+    const reelDots = document.getElementById("reel-dots");
+    C.filmReel.frames.forEach((frame, idx) => {
       const card = document.createElement("article");
       card.className = "film-frame";
       const vis = document.createElement("div");
       vis.className = "frame-visual";
       renderVisual(vis, frame.photo, frame.artTheme);
-      const codeTag = document.createElement("span");
-      codeTag.className = "frame-code";
-      codeTag.textContent = frame.code;
-      vis.appendChild(codeTag);
 
       const copy = document.createElement("div");
       copy.className = "frame-copy";
-      const yearEl = document.createElement("span");
-      yearEl.className = "frame-year";
-      yearEl.textContent = frame.year;
       const titleEl = document.createElement("h3");
       titleEl.className = "frame-title";
       titleEl.textContent = frame.title;
       const capEl = document.createElement("p");
       capEl.className = "frame-caption";
       capEl.textContent = frame.caption;
-      copy.appendChild(yearEl);
       copy.appendChild(titleEl);
       copy.appendChild(capEl);
 
       card.appendChild(vis);
       card.appendChild(copy);
       track.appendChild(card);
+
+      if (reelDots) {
+        const dot = document.createElement("span");
+        dot.className = "reel-dot" + (idx === 0 ? " is-active" : "");
+        reelDots.appendChild(dot);
+      }
     });
 
     document.getElementById("flip-eyebrow").textContent = C.flipCard.eyebrow;
@@ -500,12 +512,16 @@
     });
   }
 
+  let transitionSeq = 0;
+
   function goToStage(targetIdx) {
     if (targetIdx === currentIndex || targetIdx < 0 || targetIdx >= stages.length) return;
     gsap.killTweensOf(stages);
+    transitionSeq++;
+    const seq = transitionSeq;
 
     const dir = targetIdx > currentIndex ? 1 : -1;
-    const outgoing = stages[currentIndex];
+    const prevStage = stages.find((s) => s.classList.contains("is-active")) || stages[currentIndex];
     const incoming = stages[targetIdx];
 
     if (currentIndex === 6 && letterOpened) AudioEngine.unduck();
@@ -514,52 +530,54 @@
     currentIndex = targetIdx;
     updateChrome();
 
+    // Immediately hide any other stray stages so nothing can bleed through
     stages.forEach((s) => {
-      if (s !== outgoing && s !== incoming) {
+      if (s !== prevStage) {
         s.classList.remove("is-active");
         s.style.zIndex = "0";
         gsap.set(s, { autoAlpha: 0, clearProps: "transform" });
       }
     });
 
-    outgoing.classList.remove("is-active");
-    outgoing.style.zIndex = "1";
-    incoming.classList.add("is-active");
-    incoming.style.zIndex = "2";
-    gsap.set(incoming, {
-      autoAlpha: 0,
-      y: 24 * dir,
-      z: -70,
-      rotateX: 6 * dir,
-      scale: 0.96,
-    });
+    const mountIncoming = () => {
+      if (seq !== transitionSeq) return;
+      incoming.classList.add("is-active");
+      incoming.style.zIndex = "2";
+      gsap.set(incoming, {
+        autoAlpha: 0,
+        y: 18 * dir,
+        scale: 0.985,
+      });
 
-    gsap.to(outgoing, {
-      autoAlpha: 0,
-      y: -20 * dir,
-      z: 45,
-      rotateX: -5 * dir,
-      duration: 0.24,
-      ease: "power2.in",
-      onComplete: () => {
-        outgoing.style.zIndex = "0";
-        gsap.set(outgoing, { autoAlpha: 0, clearProps: "transform" });
-      },
-    });
+      if (targetIdx === 2) updateReel(reelIndex, false);
+      if (targetIdx === 5 && !scratchInitialized) initScratchCanvas();
 
-    gsap.to(incoming, {
-      autoAlpha: 1,
-      y: 0,
-      z: 0,
-      rotateX: 0,
-      scale: 1,
-      duration: 0.46,
-      delay: 0.06,
-      ease: "power3.out",
-    });
+      gsap.to(incoming, {
+        autoAlpha: 1,
+        y: 0,
+        scale: 1,
+        duration: 0.34,
+        ease: "power3.out",
+      });
+    };
 
-    if (targetIdx === 2) updateReel(reelIndex, false);
-    if (targetIdx === 5 && !scratchInitialized) initScratchCanvas();
+    if (prevStage && prevStage !== incoming) {
+      prevStage.style.zIndex = "1";
+      gsap.to(prevStage, {
+        autoAlpha: 0,
+        y: -16 * dir,
+        duration: 0.2,
+        ease: "power2.in",
+        onComplete: () => {
+          prevStage.classList.remove("is-active");
+          prevStage.style.zIndex = "0";
+          gsap.set(prevStage, { autoAlpha: 0, clearProps: "transform" });
+          mountIncoming();
+        },
+      });
+    } else {
+      mountIncoming();
+    }
   }
 
   document.getElementById("start-btn").addEventListener("click", () => {
@@ -625,7 +643,8 @@
       auraTarget.classList.remove("is-holding");
       auraStatus.textContent = U.holdReadyBadge || "READY";
       holdFeedback.textContent = C.holdStage.unlockedLabel;
-      gsap.to("#spotlight-main", { opacity: 0.7, scale: 0.94, duration: 0.8 });
+      document.body.classList.add("is-lit");
+      gsap.to("#spotlight-main", { opacity: 1, scale: 1.04, duration: 0.9 });
       setTimeout(() => goToStage(2), 400);
       return;
     }
@@ -651,7 +670,7 @@
     cancelAnimationFrame(holdRAF);
     auraTarget.classList.remove("is-holding");
     auraStatus.textContent = U.holdBadge || "HOLD";
-    holdFeedback.textContent = U.holdIdleHint || "1.2s hold";
+    holdFeedback.textContent = U.holdIdleHint !== undefined ? U.holdIdleHint : "";
     gsap.to(auraCircle, { strokeDashoffset: circumference, duration: 0.25 });
   }
 
@@ -678,7 +697,13 @@
     } else {
       gsap.set(filmTrack, { x: -offset });
     }
-    reelReadout.textContent = `0${reelIndex + 1} / 0${total}`;
+    reelReadout.textContent = `${reelIndex + 1} / ${total}`;
+    const reelDotsEl = document.getElementById("reel-dots");
+    if (reelDotsEl) {
+      Array.from(reelDotsEl.children).forEach((d, i) => {
+        d.classList.toggle("is-active", i === reelIndex);
+      });
+    }
     document.getElementById("reel-prev").disabled = reelIndex === 0;
     document.getElementById("reel-next").disabled = reelIndex === total - 1;
   }
@@ -844,7 +869,7 @@
         particleCount: 72,
         spread: 66,
         origin: { y: 0.55 },
-        colors: ["#e6a95b", "#f3ece4", "#b5693c", "#9c2f3b"],
+        colors: ["#C59B5F", "#FAF6F0", "#7A2E3A", "#DFBD86"],
       });
     }
   }
@@ -980,11 +1005,11 @@
 
   micBtn.addEventListener("click", enableCandleMic);
 
-  // Pointer-captured 1s hold fallback with matching physical flame flicker
+  // Pointer-captured 2s hold fallback with matching physical flame flicker
   function holdBlowTick() {
     if (!holdBlowStart) holdBlowStart = performance.now();
     const now = performance.now();
-    const progress = Math.min((now - holdBlowStart) / 1000, 1);
+    const progress = Math.min((now - holdBlowStart) / 2000, 1);
     breathFill.style.width = `${progress * 100}%`;
     applyFlamePhysics(0.35 + progress * 0.65, now);
     if (progress >= 1) {
@@ -1027,37 +1052,39 @@
   candleHoldZone.addEventListener("lostpointercapture", cancelHoldBlow);
 
   /* ------------------------------------------------------------------------
-   * 10. Stage 6: Tactile Scratch-Off Canvas (destination-out)
+   * 10. Stage 6: Tactile Scratch-Off Canvas (DPR + Mouse/Touch Accurate)
    * --------------------------------------------------------------------- */
-  function paintBronzeFoil(canvas, rect) {
+  function paintBronzeFoil(canvas, logicalW, logicalH) {
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
-    canvas.width = Math.max(1, Math.floor(rect.width * dpr));
-    canvas.height = Math.max(1, Math.floor(rect.height * dpr));
+    const w = Math.max(1, Math.round(logicalW));
+    const h = Math.max(1, Math.round(logicalH));
+    canvas.width = Math.max(1, Math.floor(w * dpr));
+    canvas.height = Math.max(1, Math.floor(h * dpr));
     const ctx = canvas.getContext("2d");
-    ctx.scale(dpr, dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
-    const grad = ctx.createLinearGradient(0, 0, rect.width, rect.height);
-    grad.addColorStop(0, "#7a5330");
-    grad.addColorStop(0.35, "#e6a95b");
-    grad.addColorStop(0.65, "#9c6d3b");
-    grad.addColorStop(1, "#5c3b21");
+    const grad = ctx.createLinearGradient(0, 0, w, h);
+    grad.addColorStop(0, "#B3894E");
+    grad.addColorStop(0.35, "#DFBD86");
+    grad.addColorStop(0.65, "#C59B5F");
+    grad.addColorStop(1, "#9E763E");
     ctx.fillStyle = grad;
-    ctx.fillRect(0, 0, rect.width, rect.height);
+    ctx.fillRect(0, 0, w, h);
 
-    ctx.strokeStyle = "rgba(255, 255, 255, 0.08)";
+    ctx.strokeStyle = "rgba(255, 252, 247, 0.24)";
     ctx.lineWidth = 1;
-    for (let y = 0; y < rect.height; y += 4) {
+    for (let y = 0; y < h; y += 4) {
       ctx.beginPath();
       ctx.moveTo(0, y);
-      ctx.lineTo(rect.width, y);
+      ctx.lineTo(w, y);
       ctx.stroke();
     }
 
-    ctx.fillStyle = "rgba(18, 11, 13, 0.72)";
-    ctx.font = "600 13px 'Plus Jakarta Sans', sans-serif";
+    ctx.fillStyle = "rgba(44, 30, 26, 0.9)";
+    ctx.font = "600 14px 'Plus Jakarta Sans', sans-serif";
     ctx.textAlign = "center";
-    ctx.fillText(U.scratchCanvasHint || "SCRATCH TO REVEAL", rect.width / 2, rect.height / 2 + 5);
-    return ctx;
+    ctx.fillText(U.scratchCanvasHint || "HALKE SE SCRATCH KAREIN", w / 2, h / 2 + 5);
+    return { ctx, w, h };
   }
 
   let resetScratchCardFn = null;
@@ -1067,8 +1094,18 @@
     const frame = document.getElementById("scratch-frame");
     const canvas = document.getElementById("scratch-canvas");
     const progressLabel = document.getElementById("scratch-progress-label");
-    let ctx = paintBronzeFoil(canvas, frame.getBoundingClientRect());
+
+    let logicalW = frame.offsetWidth || frame.getBoundingClientRect().width;
+    let logicalH = frame.offsetHeight || frame.getBoundingClientRect().height;
+    let painted = paintBronzeFoil(canvas, logicalW, logicalH);
+    let ctx = painted.ctx;
+    logicalW = painted.w;
+    logicalH = painted.h;
+
     let completed = false;
+    let scratching = false;
+    let lastPt = null;
+    let strokeCount = 0;
 
     resetScratchCardFn = () => {
       completed = false;
@@ -1077,35 +1114,63 @@
       strokeCount = 0;
       canvas.style.opacity = "1";
       canvas.style.pointerEvents = "auto";
-      progressLabel.textContent = `0${U.scratchProgressSuffix || "% revealed"}`;
-      ctx = paintBronzeFoil(canvas, frame.getBoundingClientRect());
+      progressLabel.textContent = `0${U.scratchProgressSuffix || "% khul gaya"}`;
+      logicalW = frame.offsetWidth || frame.getBoundingClientRect().width;
+      logicalH = frame.offsetHeight || frame.getBoundingClientRect().height;
+      painted = paintBronzeFoil(canvas, logicalW, logicalH);
+      ctx = painted.ctx;
+      logicalW = painted.w;
+      logicalH = painted.h;
     };
 
     window.addEventListener("resize", () => {
-      if (!completed && currentIndex === 5) {
-        ctx = paintBronzeFoil(canvas, frame.getBoundingClientRect());
-      }
-    });
+      if (completed || currentIndex !== 5) return;
+      const newW = frame.offsetWidth || frame.getBoundingClientRect().width;
+      const newH = frame.offsetHeight || frame.getBoundingClientRect().height;
+      if (Math.abs(newW - logicalW) < 4 && Math.abs(newH - logicalH) < 4) return;
 
-    let scratching = false;
-    let lastPt = null;
-    let strokeCount = 0;
+      // Preserve already-scratched alpha mask across genuine layout resizes
+      const snapshot = document.createElement("canvas");
+      snapshot.width = canvas.width;
+      snapshot.height = canvas.height;
+      snapshot.getContext("2d").drawImage(canvas, 0, 0);
+
+      painted = paintBronzeFoil(canvas, newW, newH);
+      ctx = painted.ctx;
+      logicalW = painted.w;
+      logicalH = painted.h;
+      ctx.save();
+      ctx.globalCompositeOperation = "destination-in";
+      ctx.drawImage(snapshot, 0, 0, logicalW, logicalH);
+      ctx.restore();
+    });
 
     function getLocalPt(e) {
       const r = canvas.getBoundingClientRect();
-      return { x: e.clientX - r.left, y: e.clientY - r.top };
+      const src = e.touches && e.touches[0] ? e.touches[0] : (e.changedTouches && e.changedTouches[0] ? e.changedTouches[0] : e);
+      const scaleX = r.width > 0 ? logicalW / r.width : 1;
+      const scaleY = r.height > 0 ? logicalH / r.height : 1;
+      return {
+        x: (src.clientX - r.left) * scaleX,
+        y: (src.clientY - r.top) * scaleY,
+      };
     }
 
     function scratchTo(pt) {
+      ctx.save();
       ctx.globalCompositeOperation = "destination-out";
       ctx.strokeStyle = "#000000";
       ctx.lineCap = "round";
       ctx.lineJoin = "round";
-      ctx.lineWidth = 38;
+      ctx.lineWidth = 42;
       ctx.beginPath();
       ctx.moveTo(lastPt ? lastPt.x : pt.x, lastPt ? lastPt.y : pt.y);
       ctx.lineTo(pt.x, pt.y);
       ctx.stroke();
+      ctx.beginPath();
+      ctx.arc(pt.x, pt.y, 20, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
       lastPt = pt;
     }
 
@@ -1118,37 +1183,83 @@
       }
       const totalSamples = Math.ceil(sample.length / (4 * step));
       const pct = Math.min(100, Math.round((cleared / totalSamples) * 100));
-      progressLabel.textContent = `${pct}${U.scratchProgressSuffix || "% revealed"}`;
+      progressLabel.textContent = `${pct}${U.scratchProgressSuffix || "% khul gaya"}`;
 
       if (pct >= 50 && !completed) {
         completed = true;
+        scratching = false;
         haptic(16);
-        progressLabel.textContent = U.scratchCompletedLabel || "Unlocked";
-        gsap.to(canvas, { opacity: 0, duration: 0.55, onComplete: () => (canvas.style.pointerEvents = "none") });
+        progressLabel.textContent = U.scratchCompletedLabel || "Aapka gift khul gaya";
+        gsap.to(canvas, {
+          opacity: 0,
+          duration: 0.6,
+          ease: "power2.out",
+          onComplete: () => {
+            canvas.style.pointerEvents = "none";
+          },
+        });
+        if (typeof confetti === "function") {
+          confetti({
+            particleCount: 28,
+            spread: 58,
+            startVelocity: 18,
+            gravity: 0.45,
+            scalar: 0.75,
+            origin: { y: 0.56 },
+            colors: ["#C59B5F", "#FAF6F0", "#DFBD86"],
+          });
+        }
       }
     }
 
-    canvas.addEventListener("contextmenu", (e) => e.preventDefault());
-    canvas.addEventListener("pointerdown", (e) => {
+    function startScratch(e) {
       if (completed) return;
+      if (e.cancelable) e.preventDefault();
       scratching = true;
-      canvas.setPointerCapture(e.pointerId);
+      if (e.pointerId !== undefined && canvas.setPointerCapture) {
+        try {
+          canvas.setPointerCapture(e.pointerId);
+        } catch (_) {}
+      }
       lastPt = getLocalPt(e);
       scratchTo(lastPt);
-    });
+      strokeCount++;
+      if (strokeCount % 4 === 0) measureCleared();
+    }
 
-    canvas.addEventListener("pointermove", (e) => {
+    function moveScratch(e) {
       if (!scratching || completed) return;
+      if (e.cancelable) e.preventDefault();
       scratchTo(getLocalPt(e));
       strokeCount++;
-      if (strokeCount % 6 === 0) measureCleared();
-    });
+      if (strokeCount % 5 === 0) measureCleared();
+    }
 
-    canvas.addEventListener("pointerup", () => {
+    function endScratch() {
+      if (!scratching) return;
       scratching = false;
       lastPt = null;
       if (!completed) measureCleared();
-    });
+    }
+
+    canvas.addEventListener("contextmenu", (e) => e.preventDefault());
+    if (window.PointerEvent) {
+      canvas.addEventListener("pointerdown", startScratch);
+      canvas.addEventListener("pointermove", moveScratch);
+      canvas.addEventListener("pointerup", endScratch);
+      canvas.addEventListener("pointercancel", endScratch);
+    } else {
+      canvas.addEventListener("mousedown", startScratch);
+      window.addEventListener("mousemove", moveScratch);
+      window.addEventListener("mouseup", endScratch);
+    }
+    // Guarantee zero touch scroll on mobile while scratching
+    canvas.addEventListener("touchstart", (e) => {
+      if (!completed && e.cancelable) e.preventDefault();
+    }, { passive: false });
+    canvas.addEventListener("touchmove", (e) => {
+      if (!completed && e.cancelable) e.preventDefault();
+    }, { passive: false });
   }
 
   /* ------------------------------------------------------------------------
@@ -1157,12 +1268,19 @@
   const waxSealBtn = document.getElementById("wax-seal-btn");
   const waxEnvelope = document.getElementById("wax-envelope");
   const linenLetter = document.getElementById("linen-letter");
+  const letterInstruction = document.getElementById("letter-instruction");
 
   waxSealBtn.addEventListener("click", () => {
     if (letterOpened) return;
     letterOpened = true;
     haptic(15);
     AudioEngine.duck(0.25);
+
+    gsap.to(letterInstruction, {
+      opacity: 0,
+      duration: 0.22,
+      onComplete: () => letterInstruction.classList.add("hidden"),
+    });
 
     const tl = gsap.timeline();
     tl.to(waxSealBtn, { scale: 1.18, rotation: -12, opacity: 0, duration: 0.35, ease: "power2.in" })
@@ -1185,6 +1303,7 @@
   const encoreBtn = document.getElementById("encore-reveal-btn");
   const finalePlaque = document.getElementById("finale-plaque");
   const saveKeepsakeBtn = document.getElementById("save-keepsake-btn");
+  const replayBtn = document.getElementById("replay-btn");
   let cakeCut = false;
   let encoreRevealed = false;
 
@@ -1214,7 +1333,7 @@
         gravity: 0.5,
         scalar: 0.8,
         origin: { y: 0.48 },
-        colors: ["#e6a95b", "#f3ece4", "#c88642"],
+        colors: ["#C59B5F", "#FAF6F0", "#7A2E3A"],
       });
     }
   }
@@ -1240,15 +1359,17 @@
       ease: "power2.in",
       onComplete: () => {
         encoreBtn.classList.add("hidden");
+        document.querySelector(".finale-stack").classList.add("is-revealed");
         finalePlaque.classList.remove("hidden");
         saveKeepsakeBtn.classList.remove("hidden");
+        replayBtn.classList.remove("hidden");
         gsap.fromTo(
           finalePlaque,
           { opacity: 0, y: 24, rotateX: -10, scale: 0.95 },
           { opacity: 1, y: 0, rotateX: 0, scale: 1, duration: 0.72, ease: "power3.out" }
         );
         gsap.fromTo(
-          saveKeepsakeBtn,
+          [saveKeepsakeBtn, replayBtn],
           { opacity: 0, y: 12 },
           { opacity: 1, y: 0, duration: 0.5, delay: 0.25, ease: "power2.out" }
         );
@@ -1265,7 +1386,7 @@
         scalar: 0.85,
         ticks: 240,
         origin: { y: 0.35 },
-        colors: ["#e6a95b", "#f3ece4", "#c88642"],
+        colors: ["#C59B5F", "#FAF6F0", "#7A2E3A"],
       });
     }
   });
@@ -1281,71 +1402,100 @@
     canvas.height = h;
     const ctx = canvas.getContext("2d");
 
-    // Deep velvet cinema gradient
+    // Warm ivory & parchment gradient
     const bg = ctx.createLinearGradient(0, 0, w, h);
-    bg.addColorStop(0, "#120b0d");
-    bg.addColorStop(0.5, "#1f1116");
-    bg.addColorStop(1, "#0d0709");
+    bg.addColorStop(0, "#FAF6F0");
+    bg.addColorStop(0.55, "#F3EBE0");
+    bg.addColorStop(1, "#EAE0D2");
     ctx.fillStyle = bg;
     ctx.fillRect(0, 0, w, h);
 
-    // Warm spotlight glow
+    // Warm golden-ivory spotlight glow
     const spot = ctx.createRadialGradient(w / 2, h * 0.28, 10, w / 2, h * 0.28, w * 0.72);
-    spot.addColorStop(0, "rgba(230, 169, 91, 0.28)");
-    spot.addColorStop(1, "rgba(18, 11, 13, 0)");
+    spot.addColorStop(0, "rgba(197, 155, 95, 0.22)");
+    spot.addColorStop(1, "rgba(250, 246, 240, 0)");
     ctx.fillStyle = spot;
     ctx.fillRect(0, 0, w, h);
 
-    // Double cinema frame border
-    ctx.strokeStyle = "rgba(230, 169, 91, 0.52)";
+    // Double vintage luxury frame border (brushed gold + subtle maroon)
+    ctx.strokeStyle = "rgba(197, 155, 95, 0.78)";
     ctx.lineWidth = 3;
     ctx.strokeRect(72, 72, w - 144, h - 144);
-    ctx.strokeStyle = "rgba(243, 236, 228, 0.16)";
+    ctx.strokeStyle = "rgba(122, 46, 58, 0.28)";
     ctx.lineWidth = 1.5;
     ctx.strokeRect(92, 92, w - 184, h - 184);
 
     ctx.textAlign = "center";
-    ctx.fillStyle = "#e6a95b";
-    ctx.font = "500 28px 'Plus Jakarta Sans', sans-serif";
+    ctx.fillStyle = "#7A2E3A";
+    ctx.font = "600 28px 'Plus Jakarta Sans', sans-serif";
     ctx.fillText(C.editionLabel.toUpperCase(), w / 2, 220);
 
-    ctx.fillStyle = "#f3ece4";
-    ctx.font = "500 84px 'Cormorant Garamond', Georgia, serif";
-    ctx.fillText(C.finale.title, w / 2, 410);
+    ctx.fillStyle = "#2C1E1A";
+    ctx.font = "600 80px 'Cormorant Garamond', Georgia, serif";
+    ctx.fillText(C.finale.title, w / 2, 405);
 
-    ctx.fillStyle = "rgba(230, 169, 91, 0.9)";
-    ctx.font = "italic 400 44px 'Cormorant Garamond', Georgia, serif";
-    ctx.fillText(C.dateOfBirth || C.dateLabel, w / 2, 492);
+    ctx.fillStyle = "#7A2E3A";
+    ctx.font = "italic 500 42px 'Cormorant Garamond', Georgia, serif";
+    ctx.fillText(C.dateOfBirth || C.dateLabel, w / 2, 488);
+
+    // Delicate gold divider hairline
+    ctx.strokeStyle = "rgba(197, 155, 95, 0.55)";
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.moveTo(w / 2 - 120, 620);
+    ctx.lineTo(w / 2 + 120, 620);
+    ctx.stroke();
 
     // Postscript wrap
-    ctx.fillStyle = "rgba(243, 236, 228, 0.9)";
-    ctx.font = "italic 400 46px 'Cormorant Garamond', Georgia, serif";
+    ctx.fillStyle = "#2C1E1A";
+    ctx.font = "italic 500 50px 'Cormorant Garamond', Georgia, serif";
     const words = C.finale.postscript.split(" ");
     let line = "";
-    let y = 780;
+    let y = 840;
     words.forEach((word) => {
       const test = line ? `${line} ${word}` : word;
-      if (ctx.measureText(test).width > w - 260) {
+      if (ctx.measureText(test).width > w - 240) {
         ctx.fillText(line, w / 2, y);
         line = word;
-        y += 64;
+        y += 70;
       } else {
         line = test;
       }
     });
     if (line) ctx.fillText(line, w / 2, y);
 
-    ctx.fillStyle = "#e6a95b";
-    ctx.font = "600 26px 'Plus Jakarta Sans', sans-serif";
-    ctx.fillText(C.scratchCard.code, w / 2, 1480);
+    // Clean metadata row (TO | BIRTHDAY | FROM)
+    const metaY = 1480;
+    ctx.strokeStyle = "rgba(197, 155, 95, 0.42)";
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.moveTo(150, metaY - 65);
+    ctx.lineTo(w - 150, metaY - 65);
+    ctx.stroke();
 
-    ctx.fillStyle = "rgba(243, 236, 228, 0.62)";
-    ctx.font = "400 30px 'Plus Jakarta Sans', sans-serif";
-    ctx.fillText(C.letter.signature, w / 2, 1660);
+    const metaItems = C.finale.credits || [
+      { role: "TO", name: C.recipientFullTitle || `${C.recipientName} ${C.displayName}` },
+      { role: "BIRTHDAY", name: C.dateOfBirth || C.dateLabel },
+      { role: "FROM", name: C.daughterName || C.letter.signature },
+    ];
+    const colW = (w - 300) / metaItems.length;
+    metaItems.forEach((item, idx) => {
+      const cx = 150 + colW * (idx + 0.5);
+      ctx.fillStyle = "#6B534A";
+      ctx.font = "600 22px 'Plus Jakarta Sans', sans-serif";
+      ctx.fillText(item.role.toUpperCase(), cx, metaY);
+      ctx.fillStyle = "#2C1E1A";
+      ctx.font = "600 34px 'Cormorant Garamond', Georgia, serif";
+      ctx.fillText(item.name, cx, metaY + 46);
+    });
+
+    ctx.fillStyle = "#7A2E3A";
+    ctx.font = "italic 500 36px 'Cormorant Garamond', Georgia, serif";
+    ctx.fillText(`${C.letter.closing} ${C.letter.signature}`, w / 2, 1700);
 
     canvas.toBlob(async (blob) => {
       if (!blob) return;
-      const filename = `${C.recipientName.toLowerCase().replace(/[^a-z0-9]+/g, "-")}-velvet-cinema-keepsake.png`;
+      const filename = `${C.recipientName.toLowerCase().replace(/[^a-z0-9]+/g, "-")}-birthday-keepsake.png`;
       const file = new File([blob], filename, { type: "image/png" });
       if (navigator.share && navigator.canShare && navigator.canShare({ files: [file] })) {
         try {
@@ -1375,8 +1525,9 @@
     auraTarget.classList.remove("is-holding");
     auraCircle.style.strokeDashoffset = String(circumference);
     auraStatus.textContent = U.holdBadge || "HOLD";
-    holdFeedback.textContent = U.holdIdleHint || "1.2s hold";
-    gsap.set("#spotlight-main", { opacity: 1, scale: 1 });
+    holdFeedback.textContent = U.holdIdleHint !== undefined ? U.holdIdleHint : "";
+    document.body.classList.remove("is-lit");
+    gsap.set("#spotlight-main", { opacity: 0.55, scale: 1 });
 
     // Stage 3: Film Reel
     updateReel(0, false);
@@ -1411,6 +1562,8 @@
 
     // Stage 7: Letter
     letterOpened = false;
+    letterInstruction.classList.remove("hidden");
+    gsap.set(letterInstruction, { opacity: 1 });
     waxEnvelope.classList.remove("hidden");
     gsap.set(waxEnvelope, { scale: 1, opacity: 1 });
     gsap.set(waxSealBtn, { scale: 1, rotation: 0, opacity: 1 });
@@ -1419,6 +1572,7 @@
 
     // Stage 8: Cake & Encore Finale
     cakeCut = false;
+    document.querySelector(".finale-stack").classList.remove("is-revealed");
     gsap.set(cakeSlice, { x: 0, y: 0, rotation: 0 });
     gsap.set(cakeKnife, { opacity: 0, y: 0 });
     cakeHint.classList.remove("hidden");
@@ -1428,10 +1582,12 @@
     gsap.set(encoreBtn, { scale: 1, opacity: 1 });
     finalePlaque.classList.add("hidden");
     saveKeepsakeBtn.classList.add("hidden");
+    replayBtn.classList.add("hidden");
   }
 
   hydrateConfig();
   initDustMotes();
   init3DTiltAndSpotlight();
+  AudioEngine.syncUI();
   updateChrome();
 })();

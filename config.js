@@ -1,171 +1,198 @@
 /**
  * ============================================================================
- *  V1 — VELVET CINEMA | REUSABLE PERSONALIZED BIRTHDAY TEMPLATE
+ *  MAA BIRTHDAY KEEPSAKE — SINGLE CENTRAL CONFIG
  * ============================================================================
- *  All personal details, copy, photos, and music live ONLY in this file.
- *  To reuse for someone else, edit the fields below—no HTML/JS changes needed.
+ *  Swap names, birthday date, optional birth year, gift copy, music, and
+ *  the 5 photo paths right here without touching HTML, CSS, or app logic.
  */
-window.BIRTHDAY_CONFIG = {
+const CONFIG = {
   recipientName: "Radhika",
   displayName: "Maa",
-  dateOfBirth: "26 December 1987",
-  editionLabel: "For Radhika · 26 Dec 1987",
-  milestoneLabel: "26 December 1987 se aaj tak — har din ko ghar banaane ke liye",
-  dateLabel: "26 December",
-  musicPath: "./assets/song/janam_janam_maa.mp3", // Falls back automatically to built-in warm score if missing
+  recipientFullTitle: "Maa",
+  daughterName: "Yukti",
+
+  birthdayDate: "26 December",
+  birthYear: "1987",
+  showBirthYear: false, // Set to true if you want the birth year shown on the Keepsake Card
+
+  editionLabel: "For Radhika",
+  musicPath: "./assets/song/janam_janam_maa.mp3", // Plays on "Shuru Karein"; falls back to warm score if missing
+
+  photos: {
+    memory1: "./assets/photo-1.jpg",
+    memory2: "./assets/photo-2.jpg",
+    memory3: "./assets/photo-3.jpg",
+    memory4: "./assets/photo-4.jpg",
+    unseenEffort: "./assets/photo-5.jpg",
+  },
+
+  gift: {
+    badge: "BIRTHDAY GIFT PASS",
+    title: "Aaj Full Chhutti Pass",
+    detail:
+      "Aaj kitchen aur ghar ke kaam se chhutti. Sirf aaram, aapki pasand ka khaana, aur ek treat meri taraf se.",
+    code: "SIRF MAA KE LIYE",
+  },
 
   ui: {
     prevLabel: "Prev",
     nextLabel: "Next",
-    audioToggleLabel: "Toggle background music",
+    audioToggleLabel: "Background music on ya mute karein",
     holdBadge: "HOLD",
-    holdingBadge: "DIMMING",
-    holdReadyBadge: "READY",
-    holdIdleHint: "1.2s pyaar se dabaye rakhein",
-    micCalibratingBtn: "Listening…",
-    micCalibratingStatus: "Hawa calibrate ho rahi hai…",
-    micReadyBtn: "Blow Gently",
-    micReadyStatus: "Ab flame ke paas halka sa phoonk maarein",
-    micFallbackBtn: "1s Hold Karein",
-    micFallbackStatusPrefix: "Mic band hai — ",
-    candleIdleStatus: "Mic on karein ya flame 1s hold karein",
-    candleHoldStatus: "Wish poori ho rahi hai…",
-    scratchCanvasHint: "PYAAR SE SCRATCH KAREIN",
-    scratchProgressSuffix: "% revealed",
-    scratchCompletedLabel: "Aapka Birthday Pass taiyaar hai",
+    holdingBadge: "WAIT...",
+    holdReadyBadge: "DONE",
+    holdIdleHint: "",
+    micCalibratingBtn: "Sun rahe hain...",
+    micCalibratingStatus: "Mic tayyar ho raha hai...",
+    micReadyBtn: "Phoonk maarein",
+    micReadyStatus: "Candle ke paas halka sa phoonk maarein",
+    micFallbackBtn: "2 second hold karein",
+    micFallbackStatusPrefix: "Mic off hai, ",
+    candleIdleStatus: "Ya candle par 2 second ungli rakhein",
+    candleHoldStatus: "Wish maang rahe hain...",
+    scratchCanvasHint: "SCRATCH KAREIN",
+    scratchProgressSuffix: "% khul gaya",
+    scratchCompletedLabel: "Gift khul gaya!",
   },
 
   intro: {
-    eyebrow: "Private Screening · 26 Dec 1987",
+    eyebrow: "26 December · For You",
     headline: "Happy Birthday, Maa",
     subtitle:
-      "Aaj ki shaam sirf aapke naam, Maa. Kuch chhote pal, aur woh dil ki baatein jo hum roz keh nahi paate.",
+      "Aaj koi badi speech nahi. Bas kuch chhoti si baatein jo main roz bol nahi paati.",
     ctaLabel: "Shuru Karein",
   },
 
   holdStage: {
-    eyebrow: "Scene 01 · House Lights",
-    title: "Shaam Roshan Karein",
-    instruction:
-      "Is golden ring ko 1.2 second dabaye rakhein — aaj saari roshni sirf aapke liye hai.",
-    holdingLabel: "Lights dim ho rahi hain…",
-    unlockedLabel: "Ab sirf aap aur yeh khoobsurat shaam",
+    eyebrow: "Ready?",
+    title: "Aage Chalein, Maa?",
+    instruction: "Is circle par 1 second apni ungli rakhein.",
+    holdingLabel: "Bas ek second...",
+    unlockedLabel: "Khul gaya!",
   },
 
   filmReel: {
-    eyebrow: "Scene 02 · Yaadon Ka Safar",
-    title: "Chhote Pal, Anmol Yaadein",
-    subtitle: "Har frame ko swipe ya tap karke dekhein.",
+    eyebrow: "Yaadein",
+    title: "Kuch Chhoti Si Baatein",
+    subtitle: "Swipe karein ya arrow use karein",
     frames: [
       {
-        code: "FRAME 01A",
-        year: "Subah Ka Sukoon",
-        title: "Ghar Ki Pehli Roshni",
+        title: "2 Minute Ka Gussa",
         caption:
-          "Sabke jaagne se pehle hi aapka sab kuch pyaar se sambhaal lena — woh sukoon kisi aur jagah nahi milta.",
-        photo: "./assets/demo-1.jpg",
+          "Pehle daant lagana ki 'phone kam chalaya kar', aur phir 10 minute baad chupchaap meri pasand ki chai ya khaana le aana.",
+        photo: "./assets/photo-1.jpg",
         artTheme: "dawn-lamp",
       },
       {
-        code: "FRAME 02B",
-        year: "Mushkil Waqt",
-        title: "Bina Kahe Samajhna",
+        title: "Bina Bole Samajh Jaana",
         caption:
-          "Jab bhi zindagi thodi uljhi lagi, aapki ek shaant muskaan aur aawaz ne hamesha sambhaal liya.",
-        photo: "./assets/demo-2.jpg",
+          "Duniya ko lagta hai main theek hoon, par aap bas ek baar chehra dekh kar pooch leti ho, 'Aaj kya hua?'",
+        photo: "./assets/photo-2.jpg",
         artTheme: "horizon-moon",
       },
       {
-        code: "FRAME 03C",
-        year: "Shaam Ki Baatein",
-        title: "Ghar Ki Raunak",
+        title: "Subah Ka Alarm System",
         caption:
-          "Na kisi bade occasion ki zaroorat thi, na kisi bahane ki — bas aapke saath baithkar hasna hi kaafi tha.",
-        photo: "./assets/demo-3.jpg",
+          "Mera 'bas 5 minute aur' aur aapka 'abhi 9 baj gaye' bolna, jabki ghadi mein 7:30 hi baje hote hain.",
+        photo: "./assets/photo-3.jpg",
         artTheme: "velvet-table",
       },
       {
-        code: "FRAME 04D",
-        year: "26 Dec 1987 · Aaj",
-        title: "Ab Aapka Waqt",
+        title: "Shaam Ki Chai & Baatein",
         caption:
-          "1987 se aaj tak aapne sabko diya hai. Ab waqt hai aapke thoda theharne ka, aur bina kisi fikar ke muskurane ka.",
-        photo: "./assets/demo-4.jpg",
+          "Din kitna bhi thakaane wala ho, aapke saath baith kar bina kisi wajah ke hasna aaj bhi sabse achha lagta hai.",
+        photo: "./assets/photo-4.jpg",
         artTheme: "botanical-gold",
       },
     ],
   },
 
   flipCard: {
-    eyebrow: "Scene 03 · Behind The Scenes",
-    title: "Jo Kisi Ne Dekha Nahi",
-    instruction: "Card par tap karein — peeche ek dil ki sachai likhi hai.",
-    frontLabel: "BEHIND THE SMILE · RADHIKA",
-    frontTitle: "Jo Har Din Bina Jataye Kiya",
-    frontPhoto: "./assets/demo-3.jpg",
-    backHeading: "Ek Sachai…",
+    eyebrow: "Ek Baat",
+    title: "Jo Aap Kabhi Bolti Nahi",
+    instruction: "Padhne ke liye card par tap karein",
+    frontLabel: "MAA",
+    frontTitle: "Jo Aap Kabhi Bolti Nahi",
+    frontPhoto: "./assets/photo-5.jpg",
+    backHeading: "Sach Kahun Toh",
     backQuote:
-      "Bade tohfe ya khaas din nahi — dil mein hamesha woh chhote pal rehte hain jab aapne khud thake hone ke baad bhi sabse pehle humara khayal rakha.",
-    backFooter: "Wapas palatne ke liye tap karein",
+      "Ghar mein kisko kya pasand hai, kiski dawai kahan rakhi hai, kaun thaka hua hai, aapko sab yaad rehta hai. Bas khud ka aaram aap aksar bhool jaati ho. Main sab notice karti hoon, bas bol nahi paati.",
+    backFooter: "Wapas dekhne ke liye tap karein",
   },
 
   candle: {
-    eyebrow: "Scene 04 · Ek Khoobsurat Wish",
-    title: "Aankhein Band Karke Wish Maangein",
+    eyebrow: "Ek Wish",
+    title: "Ab Ek Wish Maangiye",
     subtitle:
-      "Mic on karke halka sa phoonk maarein — ya flame ko 1 second dabaye rakhein.",
+      "Ek shart hai. Aaj ghar walon ya mere liye nahi, sirf apne liye koi wish maangna.",
     wishPrompt:
-      "“Dua hai ki yeh naya saal aapko utni hi shaanti, sehat aur khushi de, jitni aapne bina maange hum sabko di hai.”",
+      "Umeed hai yeh saal aapke liye bahut saari khushiyan aur aaram le kar aaye.",
     micButtonLabel: "Mic On Karein",
-    holdHint: "Flame 1s hold karein",
-    postBlowTitle: "Dil Ki Dua Aasmaan Tak",
-    postBlowSubtitle: "Is wish ko apne dil mein rakhein. Jab mann kare, aage badhein.",
+    holdHint: "Ya candle par 2 second ungli rakhein",
+    postBlowTitle: "Wish Maang Li!",
+    postBlowSubtitle: "Ab jab mann kare, aage badhein.",
   },
 
   scratchCard: {
-    eyebrow: "Scene 05 · Chhota Sa Tohfa",
-    title: "Apna Birthday Pass Scratch Karein",
-    instruction: "Golden foil par pyaar se ungli ghumayein.",
-    revealBadge: "SPECIAL PASS · RADHIKA",
-    revealTitle: "Ek Poora Din — Sirf Aapki Marzi Ka",
+    eyebrow: "Chhota Sa Gift",
+    title: "Aapke Liye Ek Chhota Sa Gift",
+    instruction: "Card ko halke se scratch karein",
+    revealBadge: "BIRTHDAY GIFT PASS",
+    revealTitle: "Aaj Full Chhutti Pass",
     revealDetail:
-      "Pasand ka dinner, long drive, ya bina kisi kaam ke ek aaram bhara din — tareekh aap batayein, baaki sab humara.",
-    code: "PASS · RADHIKA-2026-VIP",
+      "Aaj kitchen aur ghar ke kaam se chhutti. Sirf aaram, aapki pasand ka khaana, aur ek treat meri taraf se.",
+    code: "SIRF MAA KE LIYE",
   },
 
   letter: {
-    eyebrow: "Scene 06 · Dil Se",
-    title: "Chitthi Kholein",
-    instruction: "Letter padhne ke liye laal wax seal par tap karein.",
+    eyebrow: "Aapke Liye",
+    title: "Ek Chhota Sa Note",
+    instruction: "Kholne ke liye seal par tap karein",
     sealInitial: "R",
     heading: "Pyaari Maa,",
     date: "26 December",
     paragraphs: [
-      "26 December 1987 ko duniya mein ek aisi roshni aayi thi, jisne aage chalkar humare poore ghar ko roshan kar diya. Shayad hum roz thank you nahi keh paate, kyunki aapka saath hona itna apna lagta hai ki hum bhool jaate hain iske peeche aapki kitni mehnat, tyaag aur sabr chhupa hota hai.",
-      "Har chhoti chinta khud par le lena, apni thakaan chhupakar humari har khushi ka khayal rakhna, aur har mushkil mein chupchaap humari dhaal ban jaana — yeh sirf aap hi kar sakti hain, Maa.",
-      "Aapne hamesha sabko pehle rakha hai, par aaj ke din bas itna yaad dilana tha ki aap humari sirf taaqat nahi, is ghar ki dhadkan aur sabse sukoon bhari jagah hain.",
-      "Janamdin ki dil se badhai, Maa. Ishwar kare aapki muskaan kabhi kam na ho aur har aane wala kal aapko dher saara sukoon de.",
+      "Sach bolun toh main roz thank you bolne wali beti nahi hoon. Kai baar chidchida bhi jaati hoon, ulta jawab bhi de deti hoon, aur aksar aapki baaton ko 'haan haan pata hai' bol kar taal deti hoon.",
+      "Par sach mein, jab bhi bahar sab kuch thoda zyada lagne lagta hai, toh ghar aakar aapse baat karke hi sab theek lagta hai. Main aaj jo bhi kar paa rahi hoon, uske peeche aapka hi support aur bharosa hai.",
+      "Bas hamesha aise hi hasti rehna, thoda apna bhi dhyan rakhna, aur mujhe aise hi daant-daant ke sambhalte rehna. Happy Birthday, Maa.",
     ],
-    closing: "Hamesha aapke pyaar aur aashirwad ke saath,",
-    signature: "Aapka Parivaar",
+    closing: "Aapki,",
+    signature: "Yukti",
   },
 
   finale: {
-    eyebrow: "Finale · Dil Ki Baat",
+    eyebrow: "Ek Chhota Sa Cake",
     title: "Happy Birthday, Maa",
-    subtitle:
-      "Yeh toh bas ek chhoti si koshish thi — jo aapne humare liye kiya hai uske saamne lafz bhi kam pad jaate hain.",
-    cakeHint: "Tap to Cut the Cake",
-    encoreButtonLabel: "Dil Se Ek Aakhri Baat",
-    postscriptLabel: "EK AAKHRI VAADA",
-    postscript:
-      "Zindagi kitni bhi tez kyun na ho jaye ya hum kahin bhi chale jayein, aap hamesha woh ghar rahengi jahan lautkar sab kuch theek lagta hai.",
-    credits: [
-      { role: "Starring", name: "Radhika (Maa)" },
-      { role: "Born On", name: "26 December 1987" },
-      { role: "Superpower", name: "Bina Kahe Samajhna" },
-    ],
-    saveCardLabel: "Save Keepsake Card",
+    subtitle: "Cake par tap karke cut karein.",
+    cakeHint: "Cake par tap karein",
+    encoreButtonLabel: "Bas Ek Baat Aur",
+    postscriptLabel: "FOR MAA",
+    postscript: "Aap paas ho toh sab kuch theek lagta hai. Happy Birthday, Maa.",
+    saveCardLabel: "Keepsake Save Karein",
     replayLabel: "Phir Se Dekhein",
   },
 };
+
+// Keep computed compatibility aliases clean so swapping CONFIG fields updates everything automatically
+CONFIG.dateOfBirth = CONFIG.showBirthYear && CONFIG.birthYear
+  ? `${CONFIG.birthdayDate} ${CONFIG.birthYear}`
+  : CONFIG.birthdayDate;
+CONFIG.dateLabel = CONFIG.birthdayDate;
+CONFIG.milestoneLabel = "";
+CONFIG.filmReel.frames[0].photo = CONFIG.photos.memory1;
+CONFIG.filmReel.frames[1].photo = CONFIG.photos.memory2;
+CONFIG.filmReel.frames[2].photo = CONFIG.photos.memory3;
+CONFIG.filmReel.frames[3].photo = CONFIG.photos.memory4;
+CONFIG.flipCard.frontPhoto = CONFIG.photos.unseenEffort;
+CONFIG.scratchCard.revealBadge = CONFIG.gift.badge;
+CONFIG.scratchCard.revealTitle = CONFIG.gift.title;
+CONFIG.scratchCard.revealDetail = CONFIG.gift.detail;
+CONFIG.scratchCard.code = CONFIG.gift.code;
+CONFIG.finale.credits = [
+  { role: "TO", name: CONFIG.recipientFullTitle },
+  { role: "BIRTHDAY", name: CONFIG.dateOfBirth },
+  { role: "FROM", name: CONFIG.daughterName },
+];
+
+window.CONFIG = CONFIG;
+window.BIRTHDAY_CONFIG = CONFIG;
