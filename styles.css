@@ -840,8 +840,8 @@ body.is-lit .spotlight-main {
   .flip-scene {
     height: min(44vh, 300px);
   }
-  .scratch-card-frame {
-    height: min(32vh, 205px);
+  .balloon-arena {
+    min-height: 196px;
   }
 }
 
@@ -1117,29 +1117,120 @@ body.is-lit .spotlight-main {
   color: var(--maroon);
 }
 
-/* Stage 6: Scratch-Off Card */
-.scratch-card-frame {
+/* Stage 6: Interactive Balloon Gift Reveal */
+.balloon-arena {
   position: relative;
-  width: min(88vw, 420px);
-  height: min(36vh, 235px);
-  border-radius: 18px;
-  overflow: hidden;
-  touch-action: none;
-  border: 1px solid var(--border-gold);
-  box-shadow: var(--shadow-warm);
-  background: linear-gradient(145deg, #FFFDF9, #F3EBE0);
+  width: min(92vw, 430px);
+  min-height: clamp(205px, 32vh, 250px);
+  display: grid;
+  place-items: center;
 }
 
-.scratch-underneath {
-  position: absolute;
-  inset: 0;
-  padding: 22px;
+.balloon-cluster {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  align-items: end;
+  justify-items: center;
+  gap: clamp(8px, 3vw, 22px);
+  width: 100%;
+  padding: 6px 4px;
+}
+
+.balloon-slot {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 168px;
+  width: 100%;
+}
+
+.balloon-btn {
+  appearance: none;
+  border: none;
+  background: transparent;
+  padding: 4px;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  -webkit-touch-callout: none;
+  touch-action: manipulation;
+  animation: balloonBob 3.2s ease-in-out infinite;
+  transition: transform 0.2s ease;
+}
+
+.balloon-slot:nth-child(2) .balloon-btn {
+  animation-delay: -1.1s;
+  transform: translateY(-10px);
+}
+
+.balloon-slot:nth-child(3) .balloon-btn {
+  animation-delay: -2.1s;
+}
+
+.balloon-btn:active {
+  transform: scale(0.92);
+}
+
+.balloon-svg {
+  width: clamp(78px, 21vw, 98px);
+  height: auto;
+  filter: drop-shadow(0 12px 20px rgba(44, 30, 26, 0.14));
+}
+
+.balloon-word {
+  font-family: var(--serif);
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+}
+
+.balloon-popped-chip {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  padding: 7px 12px;
+  border-radius: 999px;
+  border: 1px solid var(--border-gold);
+  background: var(--bg-card);
+  color: var(--maroon);
+  font-family: var(--serif);
+  font-style: italic;
+  font-weight: 600;
+  font-size: 0.98rem;
+  box-shadow: var(--shadow-warm);
+}
+
+@keyframes balloonBob {
+  0%, 100% { transform: translateY(0) rotate(-1.5deg); }
+  50% { transform: translateY(-9px) rotate(1.5deg); }
+}
+
+.gift-reveal-card {
+  position: relative;
+  width: 100%;
+  padding: 24px 20px;
+  border-radius: 18px;
+  border: 1px solid var(--border-gold);
+  box-shadow: var(--shadow-warm), inset 0 1px 0 rgba(255, 255, 255, 0.85);
+  background: linear-gradient(145deg, #FFFDF9, #F3EBE0);
   display: flex;
   flex-direction: column;
   justify-content: center;
   align-items: center;
-  gap: 8px;
+  gap: 9px;
   text-align: center;
+}
+
+.gift-reveal-card::after {
+  content: "";
+  position: absolute;
+  inset: 7px;
+  border: 1px solid rgba(197, 155, 95, 0.28);
+  border-radius: 12px;
+  pointer-events: none;
 }
 
 .voucher-badge {
@@ -1175,16 +1266,6 @@ body.is-lit .spotlight-main {
   font-weight: 600;
   letter-spacing: 0.14em;
   color: var(--maroon);
-}
-
-.scratch-canvas {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  cursor: crosshair;
-  touch-action: none;
-  -webkit-touch-callout: none;
 }
 
 /* Stage 7: Wax-Seal Letter */

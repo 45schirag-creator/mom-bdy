@@ -343,12 +343,35 @@
       } catch (_) {}
     }
 
+    function playBalloonPop(stepIndex = 0) {
+      if (!ctx) init();
+      if (!ctx) return;
+      try {
+        if (ctx.state === "suspended") ctx.resume();
+        const now = ctx.currentTime;
+        const baseFreq = [360, 440, 540][stepIndex % 3];
+        const osc = ctx.createOscillator();
+        const g = ctx.createGain();
+        osc.type = "sine";
+        osc.frequency.setValueAtTime(baseFreq, now);
+        osc.frequency.exponentialRampToValueAtTime(baseFreq * 1.9, now + 0.06);
+        osc.frequency.exponentialRampToValueAtTime(110, now + 0.14);
+        g.gain.setValueAtTime(0.001, now);
+        g.gain.linearRampToValueAtTime(0.11, now + 0.015);
+        g.gain.exponentialRampToValueAtTime(0.0001, now + 0.16);
+        osc.connect(g);
+        g.connect(ctx.destination);
+        osc.start(now);
+        osc.stop(now + 0.18);
+      } catch (_) {}
+    }
+
     function updateToggleUI() {
       document.getElementById("audio-icon-on").classList.toggle("hidden", !isPlaying);
       document.getElementById("audio-icon-off").classList.toggle("hidden", isPlaying);
     }
 
-    return { start, toggle, duck, unduck, playBreathExtinguishChime, playEncoreChord, syncUI: updateToggleUI };
+    return { start, toggle, duck, unduck, playBreathExtinguishChime, playEncoreChord, playBalloonPop, syncUI: updateToggleUI };
   })();
 
   /* ------------------------------------------------------------------------
@@ -430,14 +453,16 @@
     document.getElementById("candle-status-text").textContent = U.candleIdleStatus || C.candle.holdHint;
     document.getElementById("wish-quote").textContent = C.candle.wishPrompt;
 
-    document.getElementById("scratch-eyebrow").textContent = C.scratchCard.eyebrow;
-    document.getElementById("scratch-title").textContent = C.scratchCard.title;
-    document.getElementById("scratch-instruction").textContent = C.scratchCard.instruction;
-    document.getElementById("scratch-badge").textContent = C.scratchCard.revealBadge;
-    document.getElementById("scratch-reveal-title").textContent = C.scratchCard.revealTitle;
-    document.getElementById("scratch-reveal-detail").textContent = C.scratchCard.revealDetail;
-    document.getElementById("scratch-code").textContent = C.scratchCard.code;
-    document.getElementById("scratch-progress-label").textContent = `0${U.scratchProgressSuffix || "% revealed"}`;
+    const B = C.balloonStage || {};
+    document.getElementById("balloon-eyebrow").textContent = B.eyebrow || "";
+    document.getElementById("balloon-title").textContent = B.title || "";
+    document.getElementById("balloon-instruction").textContent = B.instruction || "";
+    document.getElementById("gift-badge").textContent = B.revealBadge || "";
+    document.getElementById("gift-reveal-title").textContent = B.revealTitle || "";
+    document.getElementById("gift-reveal-detail").textContent = B.revealDetail || "";
+    document.getElementById("gift-code").textContent = B.code || "";
+    const totalBalloons = (B.balloons || []).length || 3;
+    document.getElementById("balloon-progress-label").textContent = `0${U.balloonProgressSuffix || ` / ${totalBalloons} popped`}`;
 
     document.getElementById("letter-eyebrow").textContent = C.letter.eyebrow;
     document.getElementById("letter-title").textContent = C.letter.title;
@@ -491,7 +516,7 @@
   const stageCounter = document.getElementById("stage-counter");
 
   let currentIndex = 0;
-  let scratchInitialized = false;
+  let balloonsInitialized = false;
   let letterOpened = false;
 
   stages.forEach((_, idx) => {
@@ -550,7 +575,7 @@
       });
 
       if (targetIdx === 2) updateReel(reelIndex, false);
-      if (targetIdx === 5 && !scratchInitialized) initScratchCanvas();
+      if (targetIdx === 5 && !balloonsInitialized) initBalloonStage();
 
       gsap.to(incoming, {
         autoAlpha: 1,
@@ -1005,11 +1030,11 @@
 
   micBtn.addEventListener("click", enableCandleMic);
 
-  // Pointer-captured 2s hold fallback with matching physical flame flicker
+  // Pointer-captured 1s hold fallback with matching physical flame flicker
   function holdBlowTick() {
     if (!holdBlowStart) holdBlowStart = performance.now();
     const now = performance.now();
-    const progress = Math.min((now - holdBlowStart) / 2000, 1);
+    const progress = Math.min((now - holdBlowStart) / 1000, 1);
     breathFill.style.width = `${progress * 100}%`;
     applyFlamePhysics(0.35 + progress * 0.65, now);
     if (progress >= 1) {
@@ -1052,214 +1077,147 @@
   candleHoldZone.addEventListener("lostpointercapture", cancelHoldBlow);
 
   /* ------------------------------------------------------------------------
-   * 10. Stage 6: Tactile Scratch-Off Canvas (DPR + Mouse/Touch Accurate)
+   * 10. Stage 6: Interactive Luxury Balloon Gift Reveal
    * --------------------------------------------------------------------- */
-  function paintBronzeFoil(canvas, logicalW, logicalH) {
-    const dpr = Math.min(window.devicePixelRatio || 1, 2);
-    const w = Math.max(1, Math.round(logicalW));
-    const h = Math.max(1, Math.round(logicalH));
-    canvas.width = Math.max(1, Math.floor(w * dpr));
-    canvas.height = Math.max(1, Math.floor(h * dpr));
-    const ctx = canvas.getContext("2d");
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  let resetBalloonsFn = null;
 
-    const grad = ctx.createLinearGradient(0, 0, w, h);
-    grad.addColorStop(0, "#B3894E");
-    grad.addColorStop(0.35, "#DFBD86");
-    grad.addColorStop(0.65, "#C59B5F");
-    grad.addColorStop(1, "#9E763E");
-    ctx.fillStyle = grad;
-    ctx.fillRect(0, 0, w, h);
-
-    ctx.strokeStyle = "rgba(255, 252, 247, 0.24)";
-    ctx.lineWidth = 1;
-    for (let y = 0; y < h; y += 4) {
-      ctx.beginPath();
-      ctx.moveTo(0, y);
-      ctx.lineTo(w, y);
-      ctx.stroke();
-    }
-
-    ctx.fillStyle = "rgba(44, 30, 26, 0.9)";
-    ctx.font = "600 14px 'Plus Jakarta Sans', sans-serif";
-    ctx.textAlign = "center";
-    ctx.fillText(U.scratchCanvasHint || "HALKE SE SCRATCH KAREIN", w / 2, h / 2 + 5);
-    return { ctx, w, h };
+  function buildBalloonSVG(item, idx) {
+    const palettes = {
+      maroon: { fill: "#7A2E3A", shade: "#5D202A", rim: "#C59B5F", text: "#FAF6F0", string: "#9B753D" },
+      gold: { fill: "#C59B5F", shade: "#9E763E", rim: "#FAF6F0", text: "#2C1E1A", string: "#7A2E3A" },
+      ivory: { fill: "#F6EBDD", shade: "#E6D5BF", rim: "#7A2E3A", text: "#7A2E3A", string: "#C59B5F" },
+    };
+    const p = palettes[item.tone] || palettes.maroon;
+    const gradId = `balGrad-${idx}`;
+    return `
+      <svg viewBox="0 0 110 155" class="balloon-svg" aria-hidden="true">
+        <defs>
+          <radialGradient id="${gradId}" cx="35%" cy="30%" r="70%">
+            <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.35" />
+            <stop offset="35%" stop-color="${p.fill}" stop-opacity="1" />
+            <stop offset="100%" stop-color="${p.shade}" stop-opacity="1" />
+          </radialGradient>
+        </defs>
+        <path d="M55 108 Q50 124 57 136 T53 152" fill="none" stroke="${p.string}" stroke-width="1.4" stroke-linecap="round" opacity="0.75" />
+        <polygon points="51,106 59,106 55,100" fill="${p.shade}" />
+        <ellipse cx="55" cy="54" rx="40" ry="48" fill="url(#${gradId})" stroke="${p.rim}" stroke-width="1.4" />
+        <ellipse cx="40" cy="34" rx="8" ry="15" transform="rotate(-24 40 34)" fill="#FFFFFF" opacity="0.28" />
+        <text x="55" y="59" text-anchor="middle" fill="${p.text}" class="balloon-word">${item.label}</text>
+      </svg>`;
   }
 
-  let resetScratchCardFn = null;
+  function initBalloonStage() {
+    balloonsInitialized = true;
+    const cluster = document.getElementById("balloon-cluster");
+    const giftCard = document.getElementById("gift-reveal-card");
+    const progressLabel = document.getElementById("balloon-progress-label");
+    const items = (C.balloonStage && C.balloonStage.balloons) || [
+      { label: "Aaram", tone: "maroon" },
+      { label: "Muskaan", tone: "gold" },
+      { label: "Treat", tone: "ivory" },
+    ];
+    let poppedCount = 0;
 
-  function initScratchCanvas() {
-    scratchInitialized = true;
-    const frame = document.getElementById("scratch-frame");
-    const canvas = document.getElementById("scratch-canvas");
-    const progressLabel = document.getElementById("scratch-progress-label");
+    function renderBalloons() {
+      poppedCount = 0;
+      cluster.innerHTML = "";
+      cluster.classList.remove("hidden");
+      gsap.set(cluster, { opacity: 1, scale: 1 });
+      giftCard.classList.add("hidden");
+      progressLabel.textContent = `0${U.balloonProgressSuffix || ` / ${items.length} popped`}`;
 
-    let logicalW = frame.offsetWidth || frame.getBoundingClientRect().width;
-    let logicalH = frame.offsetHeight || frame.getBoundingClientRect().height;
-    let painted = paintBronzeFoil(canvas, logicalW, logicalH);
-    let ctx = painted.ctx;
-    logicalW = painted.w;
-    logicalH = painted.h;
+      items.forEach((item, idx) => {
+        const slot = document.createElement("div");
+        slot.className = "balloon-slot";
 
-    let completed = false;
-    let scratching = false;
-    let lastPt = null;
-    let strokeCount = 0;
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "balloon-btn";
+        btn.setAttribute("aria-label", `Pop balloon: ${item.label}`);
+        btn.innerHTML = buildBalloonSVG(item, idx);
 
-    resetScratchCardFn = () => {
-      completed = false;
-      scratching = false;
-      lastPt = null;
-      strokeCount = 0;
-      canvas.style.opacity = "1";
-      canvas.style.pointerEvents = "auto";
-      progressLabel.textContent = `0${U.scratchProgressSuffix || "% khul gaya"}`;
-      logicalW = frame.offsetWidth || frame.getBoundingClientRect().width;
-      logicalH = frame.offsetHeight || frame.getBoundingClientRect().height;
-      painted = paintBronzeFoil(canvas, logicalW, logicalH);
-      ctx = painted.ctx;
-      logicalW = painted.w;
-      logicalH = painted.h;
-    };
+        let popped = false;
+        btn.addEventListener("click", () => {
+          if (popped) return;
+          popped = true;
+          poppedCount++;
+          haptic(16);
+          AudioEngine.playBalloonPop(poppedCount - 1);
 
-    window.addEventListener("resize", () => {
-      if (completed || currentIndex !== 5) return;
-      const newW = frame.offsetWidth || frame.getBoundingClientRect().width;
-      const newH = frame.offsetHeight || frame.getBoundingClientRect().height;
-      if (Math.abs(newW - logicalW) < 4 && Math.abs(newH - logicalH) < 4) return;
+          const rect = btn.getBoundingClientRect();
+          if (typeof confetti === "function") {
+            confetti({
+              particleCount: 24,
+              spread: 55,
+              startVelocity: 20,
+              gravity: 0.55,
+              scalar: 0.72,
+              origin: {
+                x: (rect.left + rect.width / 2) / Math.max(1, window.innerWidth),
+                y: (rect.top + rect.height * 0.4) / Math.max(1, window.innerHeight),
+              },
+              colors: ["#7A2E3A", "#C59B5F", "#FAF6F0"],
+            });
+          }
 
-      // Preserve already-scratched alpha mask across genuine layout resizes
-      const snapshot = document.createElement("canvas");
-      snapshot.width = canvas.width;
-      snapshot.height = canvas.height;
-      snapshot.getContext("2d").drawImage(canvas, 0, 0);
-
-      painted = paintBronzeFoil(canvas, newW, newH);
-      ctx = painted.ctx;
-      logicalW = painted.w;
-      logicalH = painted.h;
-      ctx.save();
-      ctx.globalCompositeOperation = "destination-in";
-      ctx.drawImage(snapshot, 0, 0, logicalW, logicalH);
-      ctx.restore();
-    });
-
-    function getLocalPt(e) {
-      const r = canvas.getBoundingClientRect();
-      const src = e.touches && e.touches[0] ? e.touches[0] : (e.changedTouches && e.changedTouches[0] ? e.changedTouches[0] : e);
-      const scaleX = r.width > 0 ? logicalW / r.width : 1;
-      const scaleY = r.height > 0 ? logicalH / r.height : 1;
-      return {
-        x: (src.clientX - r.left) * scaleX,
-        y: (src.clientY - r.top) * scaleY,
-      };
-    }
-
-    function scratchTo(pt) {
-      ctx.save();
-      ctx.globalCompositeOperation = "destination-out";
-      ctx.strokeStyle = "#000000";
-      ctx.lineCap = "round";
-      ctx.lineJoin = "round";
-      ctx.lineWidth = 42;
-      ctx.beginPath();
-      ctx.moveTo(lastPt ? lastPt.x : pt.x, lastPt ? lastPt.y : pt.y);
-      ctx.lineTo(pt.x, pt.y);
-      ctx.stroke();
-      ctx.beginPath();
-      ctx.arc(pt.x, pt.y, 20, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.restore();
-      lastPt = pt;
-    }
-
-    function measureCleared() {
-      const sample = ctx.getImageData(0, 0, canvas.width, canvas.height).data;
-      let cleared = 0;
-      const step = 16;
-      for (let i = 3; i < sample.length; i += 4 * step) {
-        if (sample[i] < 40) cleared++;
-      }
-      const totalSamples = Math.ceil(sample.length / (4 * step));
-      const pct = Math.min(100, Math.round((cleared / totalSamples) * 100));
-      progressLabel.textContent = `${pct}${U.scratchProgressSuffix || "% khul gaya"}`;
-
-      if (pct >= 50 && !completed) {
-        completed = true;
-        scratching = false;
-        haptic(16);
-        progressLabel.textContent = U.scratchCompletedLabel || "Aapka gift khul gaya";
-        gsap.to(canvas, {
-          opacity: 0,
-          duration: 0.6,
-          ease: "power2.out",
-          onComplete: () => {
-            canvas.style.pointerEvents = "none";
-          },
-        });
-        if (typeof confetti === "function") {
-          confetti({
-            particleCount: 28,
-            spread: 58,
-            startVelocity: 18,
-            gravity: 0.45,
-            scalar: 0.75,
-            origin: { y: 0.56 },
-            colors: ["#C59B5F", "#FAF6F0", "#DFBD86"],
+          gsap.to(btn, {
+            scale: 1.24,
+            opacity: 0,
+            duration: 0.18,
+            ease: "power2.out",
+            onComplete: () => {
+              slot.innerHTML = "";
+              const chip = document.createElement("span");
+              chip.className = "balloon-popped-chip";
+              chip.textContent = `✦ ${item.label}`;
+              slot.appendChild(chip);
+              gsap.fromTo(chip, { scale: 0.7, opacity: 0 }, { scale: 1, opacity: 1, duration: 0.35, ease: "back.out(1.6)" });
+            },
           });
-        }
-      }
+
+          progressLabel.textContent = `${poppedCount}${U.balloonProgressSuffix || ` / ${items.length} popped`}`;
+
+          if (poppedCount === items.length) {
+            setTimeout(() => {
+              progressLabel.textContent = U.balloonCompletedLabel || "Gift khul gaya!";
+              AudioEngine.playEncoreChord();
+              gsap.to(cluster, {
+                opacity: 0,
+                scale: 0.94,
+                duration: 0.32,
+                ease: "power2.in",
+                onComplete: () => {
+                  cluster.classList.add("hidden");
+                  giftCard.classList.remove("hidden");
+                  gsap.fromTo(
+                    giftCard,
+                    { opacity: 0, y: 18, scale: 0.94 },
+                    { opacity: 1, y: 0, scale: 1, duration: 0.58, ease: "back.out(1.3)" }
+                  );
+                },
+              });
+              if (typeof confetti === "function") {
+                confetti({
+                  particleCount: 44,
+                  spread: 72,
+                  startVelocity: 22,
+                  gravity: 0.48,
+                  scalar: 0.8,
+                  origin: { y: 0.54 },
+                  colors: ["#C59B5F", "#FAF6F0", "#7A2E3A"],
+                });
+              }
+            }, 340);
+          }
+        });
+
+        slot.appendChild(btn);
+        cluster.appendChild(slot);
+      });
     }
 
-    function startScratch(e) {
-      if (completed) return;
-      if (e.cancelable) e.preventDefault();
-      scratching = true;
-      if (e.pointerId !== undefined && canvas.setPointerCapture) {
-        try {
-          canvas.setPointerCapture(e.pointerId);
-        } catch (_) {}
-      }
-      lastPt = getLocalPt(e);
-      scratchTo(lastPt);
-      strokeCount++;
-      if (strokeCount % 4 === 0) measureCleared();
-    }
-
-    function moveScratch(e) {
-      if (!scratching || completed) return;
-      if (e.cancelable) e.preventDefault();
-      scratchTo(getLocalPt(e));
-      strokeCount++;
-      if (strokeCount % 5 === 0) measureCleared();
-    }
-
-    function endScratch() {
-      if (!scratching) return;
-      scratching = false;
-      lastPt = null;
-      if (!completed) measureCleared();
-    }
-
-    canvas.addEventListener("contextmenu", (e) => e.preventDefault());
-    if (window.PointerEvent) {
-      canvas.addEventListener("pointerdown", startScratch);
-      canvas.addEventListener("pointermove", moveScratch);
-      canvas.addEventListener("pointerup", endScratch);
-      canvas.addEventListener("pointercancel", endScratch);
-    } else {
-      canvas.addEventListener("mousedown", startScratch);
-      window.addEventListener("mousemove", moveScratch);
-      window.addEventListener("mouseup", endScratch);
-    }
-    // Guarantee zero touch scroll on mobile while scratching
-    canvas.addEventListener("touchstart", (e) => {
-      if (!completed && e.cancelable) e.preventDefault();
-    }, { passive: false });
-    canvas.addEventListener("touchmove", (e) => {
-      if (!completed && e.cancelable) e.preventDefault();
-    }, { passive: false });
+    renderBalloons();
+    resetBalloonsFn = renderBalloons;
   }
 
   /* ------------------------------------------------------------------------
@@ -1557,8 +1515,8 @@
     gsap.set(candleAura, { opacity: 1, scale: 1 });
     gsap.set(smokeGroup, { opacity: 0 });
 
-    // Stage 6: Scratch Card
-    if (resetScratchCardFn) resetScratchCardFn();
+    // Stage 6: Balloons
+    if (resetBalloonsFn) resetBalloonsFn();
 
     // Stage 7: Letter
     letterOpened = false;

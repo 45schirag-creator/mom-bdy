@@ -39,42 +39,41 @@ const CONFIG = {
     nextLabel: "Next",
     audioToggleLabel: "Background music on ya mute karein",
     holdBadge: "HOLD",
-    holdingBadge: "WAIT...",
+    holdingBadge: "RUKEIN...",
     holdReadyBadge: "DONE",
     holdIdleHint: "",
     micCalibratingBtn: "Sun rahe hain...",
     micCalibratingStatus: "Mic tayyar ho raha hai...",
-    micReadyBtn: "Phoonk maarein",
-    micReadyStatus: "Candle ke paas halka sa phoonk maarein",
-    micFallbackBtn: "2 second hold karein",
-    micFallbackStatusPrefix: "Mic off hai, ",
-    candleIdleStatus: "Ya candle par 2 second ungli rakhein",
+    micReadyBtn: "Phoonk Maaro",
+    micReadyStatus: "Candle ke paas halka sa phoonk maaro",
+    micFallbackBtn: "1s Hold Karo",
+    micFallbackStatusPrefix: "Mic band hai — ",
+    candleIdleStatus: "Ya flame ko 1 second touch karke rakho",
     candleHoldStatus: "Wish maang rahe hain...",
-    scratchCanvasHint: "SCRATCH KAREIN",
-    scratchProgressSuffix: "% khul gaya",
-    scratchCompletedLabel: "Gift khul gaya!",
+    balloonProgressSuffix: " / 3 popped",
+    balloonCompletedLabel: "Aapka Birthday Pass khul gaya!",
   },
 
   intro: {
-    eyebrow: "26 December · For You",
+    eyebrow: "26 December · Aaj Aapka Din",
     headline: "Happy Birthday, Maa",
     subtitle:
-      "Aaj koi badi speech nahi. Bas kuch chhoti si baatein jo main roz bol nahi paati.",
+      "Aaj koi lambi speech nahi — bas woh chhoti-chhoti baatein jo main roz keh nahi paati.",
     ctaLabel: "Shuru Karein",
   },
 
   holdStage: {
-    eyebrow: "Ready?",
-    title: "Aage Chalein, Maa?",
-    instruction: "Is circle par 1 second apni ungli rakhein.",
+    eyebrow: "Bas Ek Pal",
+    title: "Surprise Kholte Hain, Maa?",
+    instruction: "Is gold circle ko bas 1 second touch karke rakho.",
     holdingLabel: "Bas ek second...",
     unlockedLabel: "Khul gaya!",
   },
 
   filmReel: {
-    eyebrow: "Yaadein",
-    title: "Kuch Chhoti Si Baatein",
-    subtitle: "Swipe karein ya arrow use karein",
+    eyebrow: "Humari Chhoti Duniya",
+    title: "Woh Pal Jo Dil Mein Rehte Hain",
+    subtitle: "Ek-ek karke dekho, Maa",
     frames: [
       {
         title: "2 Minute Ka Gussa",
@@ -91,9 +90,9 @@ const CONFIG = {
         artTheme: "horizon-moon",
       },
       {
-        title: "Subah Ka Alarm System",
+        title: "Subah Ka Pyaara Alarm",
         caption:
-          "Mera 'bas 5 minute aur' aur aapka 'abhi 9 baj gaye' bolna, jabki ghadi mein 7:30 hi baje hote hain.",
+          "Mera 'bas 5 minute aur' aur aapka '9 baj gaye uth ja' bolna, jabki ghadi mein 7:30 hi baje hote hain.",
         photo: "./assets/photo-3.jpg",
         artTheme: "velvet-table",
       },
@@ -108,35 +107,40 @@ const CONFIG = {
   },
 
   flipCard: {
-    eyebrow: "Ek Baat",
-    title: "Jo Aap Kabhi Bolti Nahi",
-    instruction: "Padhne ke liye card par tap karein",
-    frontLabel: "MAA",
-    frontTitle: "Jo Aap Kabhi Bolti Nahi",
+    eyebrow: "Dil Ki Baat",
+    title: "Jo Aap Kabhi Jatati Nahi",
+    instruction: "Card ko palat kar dekho, Maa",
+    frontLabel: "SIRF AAPKE LIYE",
+    frontTitle: "Bina Shor Ke Sab Sambhaalna",
     frontPhoto: "./assets/photo-5.jpg",
-    backHeading: "Sach Kahun Toh",
+    backHeading: "Sach Kahun Toh…",
     backQuote:
-      "Ghar mein kisko kya pasand hai, kiski dawai kahan rakhi hai, kaun thaka hua hai, aapko sab yaad rehta hai. Bas khud ka aaram aap aksar bhool jaati ho. Main sab notice karti hoon, bas bol nahi paati.",
-    backFooter: "Wapas dekhne ke liye tap karein",
+      "Ghar mein kisko kya pasand hai, kiski dawai kahan rakhi hai, kaun thaka hua hai — aapko sab yaad rehta hai. Bas khud ka aaram aap aksar bhool jaati ho. Main sab dekhti hoon Maa, bas roz bol nahi paati.",
+    backFooter: "Wapas dekhne ke liye tap karo",
   },
 
   candle: {
-    eyebrow: "Ek Wish",
-    title: "Ab Ek Wish Maangiye",
+    eyebrow: "Ek Pyaari Si Wish",
+    title: "Apne Liye Ek Wish Maango",
     subtitle:
       "Ek shart hai. Aaj ghar walon ya mere liye nahi, sirf apne liye koi wish maangna.",
     wishPrompt:
       "Umeed hai yeh saal aapke liye bahut saari khushiyan aur aaram le kar aaye.",
-    micButtonLabel: "Mic On Karein",
-    holdHint: "Ya candle par 2 second ungli rakhein",
-    postBlowTitle: "Wish Maang Li!",
-    postBlowSubtitle: "Ab jab mann kare, aage badhein.",
+    micButtonLabel: "Mic On Karo",
+    holdHint: "Ya flame ko 1 second touch karke rakho",
+    postBlowTitle: "Wish Poori Ho!",
+    postBlowSubtitle: "Dil se maangi dua zaroor poori hoti hai. Jab mann kare, aage badho.",
   },
 
-  scratchCard: {
-    eyebrow: "Chhota Sa Gift",
-    title: "Aapke Liye Ek Chhota Sa Gift",
-    instruction: "Card ko halke se scratch karein",
+  balloonStage: {
+    eyebrow: "Chhota Sa Surprise",
+    title: "Teeno Balloons Pop Karo, Maa",
+    instruction: "Har balloon mein aapke liye ek chhoti si baat chhupi hai.",
+    balloons: [
+      { label: "Aaram", tone: "maroon" },
+      { label: "Muskaan", tone: "gold" },
+      { label: "Treat", tone: "ivory" },
+    ],
     revealBadge: "BIRTHDAY GIFT PASS",
     revealTitle: "Aaj Full Chhutti Pass",
     revealDetail:
@@ -145,31 +149,31 @@ const CONFIG = {
   },
 
   letter: {
-    eyebrow: "Aapke Liye",
-    title: "Ek Chhota Sa Note",
-    instruction: "Kholne ke liye seal par tap karein",
+    eyebrow: "Dil Se",
+    title: "Chitthi Aapke Naam",
+    instruction: "Kholne ke liye seal par tap karo",
     sealInitial: "R",
     heading: "Pyaari Maa,",
     date: "26 December",
     paragraphs: [
       "Sach bolun toh main roz thank you bolne wali beti nahi hoon. Kai baar chidchida bhi jaati hoon, ulta jawab bhi de deti hoon, aur aksar aapki baaton ko 'haan haan pata hai' bol kar taal deti hoon.",
-      "Par sach mein, jab bhi bahar sab kuch thoda zyada lagne lagta hai, toh ghar aakar aapse baat karke hi sab theek lagta hai. Main aaj jo bhi kar paa rahi hoon, uske peeche aapka hi support aur bharosa hai.",
-      "Bas hamesha aise hi hasti rehna, thoda apna bhi dhyan rakhna, aur mujhe aise hi daant-daant ke sambhalte rehna. Happy Birthday, Maa.",
+      "Par sach mein, jab bhi duniya thodi bhaari lagne lagti hai, toh ghar aakar aapse baat karke hi sab theek lagta hai. Main aaj jo bhi kar paa rahi hoon, uske peeche aapka hi saath aur bharosa hai.",
+      "Bas hamesha aise hi muskurati rehna, thoda apna bhi khayal rakhna, aur mujhe aise hi daant-daant ke sambhalte rehna. Happy Birthday, Maa.",
     ],
     closing: "Aapki,",
     signature: "Yukti",
   },
 
   finale: {
-    eyebrow: "Ek Chhota Sa Cake",
+    eyebrow: "Janamdin Ka Cake",
     title: "Happy Birthday, Maa",
-    subtitle: "Cake par tap karke cut karein.",
-    cakeHint: "Cake par tap karein",
-    encoreButtonLabel: "Bas Ek Baat Aur",
-    postscriptLabel: "FOR MAA",
+    subtitle: "Cake par tap karke cut karo.",
+    cakeHint: "Cake par tap karo",
+    encoreButtonLabel: "Ek Aakhri Baat, Maa",
+    postscriptLabel: "HAMESHA KE LIYE",
     postscript: "Aap paas ho toh sab kuch theek lagta hai. Happy Birthday, Maa.",
-    saveCardLabel: "Keepsake Save Karein",
-    replayLabel: "Phir Se Dekhein",
+    saveCardLabel: "Keepsake Save Karo",
+    replayLabel: "Phir Se Dekho",
   },
 };
 
@@ -184,10 +188,10 @@ CONFIG.filmReel.frames[1].photo = CONFIG.photos.memory2;
 CONFIG.filmReel.frames[2].photo = CONFIG.photos.memory3;
 CONFIG.filmReel.frames[3].photo = CONFIG.photos.memory4;
 CONFIG.flipCard.frontPhoto = CONFIG.photos.unseenEffort;
-CONFIG.scratchCard.revealBadge = CONFIG.gift.badge;
-CONFIG.scratchCard.revealTitle = CONFIG.gift.title;
-CONFIG.scratchCard.revealDetail = CONFIG.gift.detail;
-CONFIG.scratchCard.code = CONFIG.gift.code;
+CONFIG.balloonStage.revealBadge = CONFIG.gift.badge;
+CONFIG.balloonStage.revealTitle = CONFIG.gift.title;
+CONFIG.balloonStage.revealDetail = CONFIG.gift.detail;
+CONFIG.balloonStage.code = CONFIG.gift.code;
 CONFIG.finale.credits = [
   { role: "TO", name: CONFIG.recipientFullTitle },
   { role: "BIRTHDAY", name: CONFIG.dateOfBirth },
