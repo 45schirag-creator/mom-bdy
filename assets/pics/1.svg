@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 280">
+  <defs>
+    <linearGradient id="m1bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#F7EBD9" />
+      <stop offset="55%" stop-color="#EBD3B8" />
+      <stop offset="100%" stop-color="#D7B28E" />
+    </linearGradient>
+    <radialGradient id="m1glow" cx="62%" cy="34%" r="48%">
+      <stop offset="0%" stop-color="#FFF9EE" stop-opacity="0.88" />
+      <stop offset="100%" stop-color="#F2C89D" stop-opacity="0" />
+    </radialGradient>
+    <filter id="m1grain">
+      <feTurbulence type="fractalNoise" baseFrequency="0.85" numOctaves="2" />
+      <feColorMatrix type="saturate" values="0" />
+    </filter>
+  </defs>
+  <rect width="400" height="280" fill="url(#m1bg)" />
+  <circle cx="245" cy="95" r="130" fill="url(#m1glow)" />
+  <!-- Warm tabletop & steaming chai cup + plate -->
+  <rect x="0" y="198" width="400" height="82" fill="#8C4E3E" opacity="0.22" />
+  <ellipse cx="200" cy="212" rx="92" ry="16" fill="#FAF3E7" stroke="#B8925A" stroke-width="1.5" />
+  <ellipse cx="200" cy="210" rx="68" ry="10" fill="#F1E1CA" />
+  <path d="M168 152 H232 L225 198 C224 205, 176 205, 175 198 Z" fill="#6E1E2B" />
+  <path d="M231 162 C248 162, 248 186, 228 186" fill="none" stroke="#6E1E2B" stroke-width="5" stroke-linecap="round" />
+  <ellipse cx="200" cy="152" rx="32" ry="6" fill="#C98D57" />
+  <!-- Gentle steam wisps -->
+  <path d="M188 136 Q180 118 192 102" fill="none" stroke="#6E1E2B" stroke-width="1.6" stroke-linecap="round" opacity="0.32" />
+  <path d="M204 134 Q212 114 200 96" fill="none" stroke="#B8925A" stroke-width="1.6" stroke-linecap="round" opacity="0.4" />
+  <path d="M216 138 Q224 122 214 108" fill="none" stroke="#6E1E2B" stroke-width="1.4" stroke-linecap="round" opacity="0.26" />
+  <rect width="400" height="280" filter="url(#m1grain)" opacity="0.05" />
+</svg>

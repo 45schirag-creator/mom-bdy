@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 280">
+  <defs>
+    <linearGradient id="m2bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#F6EDE1" />
+      <stop offset="52%" stop-color="#EAD8C5" />
+      <stop offset="100%" stop-color="#D4B59E" />
+    </linearGradient>
+    <filter id="m2grain">
+      <feTurbulence type="fractalNoise" baseFrequency="0.85" numOctaves="2" />
+      <feColorMatrix type="saturate" values="0" />
+    </filter>
+  </defs>
+  <rect width="400" height="280" fill="url(#m2bg)" />
+  <circle cx="115" cy="95" r="85" fill="#FFF7EB" opacity="0.55" />
+  <!-- Cozy reading spectacles + warm vintage coffee/update card -->
+  <rect x="86" y="76" width="228" height="134" rx="14" fill="#FFFDF8" stroke="#B8925A" stroke-width="1.4" opacity="0.92" />
+  <line x1="112" y1="108" x2="215" y2="108" stroke="#6E1E2B" stroke-width="3" stroke-linecap="round" opacity="0.7" />
+  <line x1="112" y1="126" x2="274" y2="126" stroke="#B8925A" stroke-width="2" stroke-linecap="round" opacity="0.55" />
+  <line x1="112" y1="142" x2="256" y2="142" stroke="#B8925A" stroke-width="2" stroke-linecap="round" opacity="0.45" />
+  <!-- Editorial spectacles accent -->
+  <circle cx="242" cy="178" r="22" fill="rgba(184,146,90,0.12)" stroke="#6E1E2B" stroke-width="2.2" />
+  <circle cx="296" cy="178" r="22" fill="rgba(184,146,90,0.12)" stroke="#6E1E2B" stroke-width="2.2" />
+  <path d="M264 176 Q269 170 274 176" fill="none" stroke="#6E1E2B" stroke-width="2.2" stroke-linecap="round" />
+  <rect width="400" height="280" filter="url(#m2grain)" opacity="0.05" />
+</svg>

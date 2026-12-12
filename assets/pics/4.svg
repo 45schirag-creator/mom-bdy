@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 280">
+  <defs>
+    <linearGradient id="m4bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#F5E5D8" />
+      <stop offset="55%" stop-color="#E7CBB7" />
+      <stop offset="100%" stop-color="#C99A84" />
+    </linearGradient>
+    <radialGradient id="m4sun" cx="50%" cy="48%" r="42%">
+      <stop offset="0%" stop-color="#FFF5E4" stop-opacity="0.92" />
+      <stop offset="100%" stop-color="#F1B88E" stop-opacity="0" />
+    </radialGradient>
+    <filter id="m4grain">
+      <feTurbulence type="fractalNoise" baseFrequency="0.85" numOctaves="2" />
+      <feColorMatrix type="saturate" values="0" />
+    </filter>
+  </defs>
+  <rect width="400" height="280" fill="url(#m4bg)" />
+  <circle cx="200" cy="132" r="115" fill="url(#m4sun)" />
+  <!-- Evening balcony sunset & two warm chairs / silhouettes-free horizon -->
+  <path d="M0 198 Q115 178 210 194 T400 186 L400 280 L0 280 Z" fill="#6E1E2B" opacity="0.24" />
+  <line x1="0" y1="224" x2="400" y2="224" stroke="#6E1E2B" stroke-width="2" opacity="0.35" />
+  <!-- Two warm mugs side-by-side on railing -->
+  <rect x="158" y="198" width="26" height="26" rx="5" fill="#FAF3E7" stroke="#B8925A" stroke-width="1.4" />
+  <rect x="216" y="200" width="26" height="24" rx="5" fill="#6E1E2B" stroke="#B8925A" stroke-width="1.2" />
+  <path d="M168 188 Q164 176 172 166" fill="none" stroke="#6E1E2B" stroke-width="1.4" stroke-linecap="round" opacity="0.35" />
+  <path d="M228 190 Q232 178 224 168" fill="none" stroke="#6E1E2B" stroke-width="1.4" stroke-linecap="round" opacity="0.35" />
+  <rect width="400" height="280" filter="url(#m4grain)" opacity="0.05" />
+</svg>

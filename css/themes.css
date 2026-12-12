@@ -1,0 +1,30 @@
+/* ============================================================================
+ * EDITORIAL MOTHER'S BIRTHDAY THEME TOKENS
+ * Warm Ivory Paper + Deep Maroon (#6E1E2B) + Brushed Champagne Gold (#B8925A)
+ * ============================================================================ */
+
+:root {
+  --bg-ivory: #FBF6EE;
+  --bg-cream: #F3EAD9;
+  --maroon: #6E1E2B;
+  --maroon-deep: #4E121D;
+  --maroon-soft: rgba(110, 30, 43, 0.08);
+  --gold: #B8925A;
+  --gold-light: #D9BA84;
+  --gold-dark: #8E6D3B;
+  --gold-border: rgba(184, 146, 90, 0.28);
+
+  --ink: #2B181C;
+  --ink-muted: rgba(43, 24, 28, 0.68);
+  --ink-soft: rgba(43, 24, 28, 0.46);
+
+  --card-bg: rgba(255, 252, 247, 0.82);
+  --card-bg-strong: rgba(255, 253, 249, 0.94);
+  --card-shadow:
+    0 20px 50px rgba(78, 18, 29, 0.08),
+    0 4px 16px rgba(184, 146, 90, 0.1),
+    inset 0 1px 0 rgba(255, 255, 255, 0.92);
+
+  --cta-maroon: linear-gradient(135deg, #7D2332 0%, #6E1E2B 55%, #51131D 100%);
+  --cta-gold: linear-gradient(135deg, #D5B47D 0%, #B8925A 55%, #9B7641 100%);
+}

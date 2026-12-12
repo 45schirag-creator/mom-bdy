@@ -1,420 +1,287 @@
 <!DOCTYPE html>
 <html lang="en">
-  <head>
-    <meta charset="UTF-8" />
-    <meta
-      name="viewport"
-      content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover"
-    />
-    <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
-    <meta http-equiv="Pragma" content="no-cache" />
-    <meta http-equiv="Expires" content="0" />
-    <title>For Radhika · Happy Birthday, Maa</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,600&family=Plus+Jakarta+Sans:wght@300;400;500;600&display=swap"
-      rel="stylesheet"
-    />
-    <link rel="stylesheet" href="styles.css?v=7" />
-  </head>
-  <body>
-    <!-- Ambient atmospheric layers -->
-    <div class="cinema-ambient" aria-hidden="true">
-      <div class="projector-beam"></div>
-      <div class="spotlight spotlight-main" id="spotlight-main"></div>
-      <div class="spotlight spotlight-secondary"></div>
-      <canvas class="dust-canvas" id="dust-canvas"></canvas>
-      <div class="vignette"></div>
-      <div class="film-grain"></div>
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#FBF6EE" />
+  <title>Happy Birthday, Maa</title>
+
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600;1,700&family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+    rel="stylesheet"
+  />
+
+  <!-- Theme Tokens & Editorial Styles -->
+  <link rel="stylesheet" href="css/themes.css" />
+  <link rel="stylesheet" href="css/style.css" />
+
+  <!-- External CDN Libraries (GSAP 3 + canvas-confetti) -->
+  <script defer src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
+
+  <!-- Core Scripts (file:// compatible ordered defer) -->
+  <script defer src="js/config.js"></script>
+  <script defer src="js/audio-engine.js"></script>
+  <script defer src="js/candle-physics.js"></script>
+  <script defer src="js/app.js"></script>
+</head>
+<body>
+  <main id="app-shell" aria-label="Mother's Birthday Experience">
+    <!-- Subtle Moving Warm Ambient Light Blobs -->
+    <div class="ambient-blobs" aria-hidden="true">
+      <div class="warm-blob blob-1"></div>
+      <div class="warm-blob blob-2"></div>
+      <div class="warm-blob blob-3"></div>
     </div>
 
-    <!-- Top Chrome -->
-    <header class="top-bar">
-      <div class="brand-pill">
-        <span class="brand-dot" aria-hidden="true"></span>
-        <span id="edition-label">For Radhika</span>
+    <!-- Subtle Editorial Paper Grain -->
+    <svg class="paper-grain" aria-hidden="true" focusable="false">
+      <filter id="ivory-grain">
+        <feTurbulence type="fractalNoise" baseFrequency="0.82" numOctaves="3" stitchTiles="stitch" />
+      </filter>
+      <rect width="100%" height="100%" filter="url(#ivory-grain)"></rect>
+    </svg>
+
+    <!-- Gentle Floating Warm Particles -->
+    <canvas id="ambient-particles" aria-hidden="true"></canvas>
+
+    <!-- Top Persistent Bar -->
+    <header id="top-chrome">
+      <div class="for-badge">
+        <span class="for-dot" aria-hidden="true"></span>
+        <span id="badge-for-mom">FOR RADHIKA</span>
       </div>
-      <div class="top-actions">
-        <span class="stage-counter" id="stage-counter">01 / 08</span>
-        <button
-          class="icon-btn"
-          id="audio-toggle"
-          type="button"
-          aria-label="Toggle background music"
-          title="Toggle background music"
-        >
-          <svg viewBox="0 0 24 24" class="icon-svg icon-cute-music" id="audio-icon-on">
-            <rect class="eq-bar eq-1" x="4" y="10" width="2.6" height="9" rx="1.3" fill="currentColor" />
-            <rect class="eq-bar eq-2" x="8.5" y="6" width="2.6" height="13" rx="1.3" fill="#C59B5F" />
-            <rect class="eq-bar eq-3" x="13" y="9" width="2.6" height="10" rx="1.3" fill="currentColor" />
-            <path
-              class="cute-heart"
-              d="M19.2 6.2c-.6-.6-1.6-.6-2.2 0-.6.6-.5 1.5.1 2.1l2.1 1.8 2.1-1.8c.6-.6.7-1.5.1-2.1-.6-.6-1.6-.6-2.2 0Z"
-              fill="#C59B5F"
-            />
-          </svg>
-          <svg viewBox="0 0 24 24" class="icon-svg hidden" id="audio-icon-off">
-            <path
-              d="M9 17.5a2.5 2.5 0 1 1-5 0 2.5 2.5 0 0 1 5 0Z"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="1.6"
-            />
-            <path
-              d="M9 17.5V6.5l7-1.6M15.5 11.5l5 5M20.5 11.5l-5 5"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="1.6"
-              stroke-linecap="round"
-              stroke-linejoin="round"
-            />
+      <div class="top-right-group">
+        <span id="slide-counter" class="slide-counter">01 / 07</span>
+        <button id="btn-audio-toggle" class="audio-toggle-btn" type="button" aria-label="Toggle music and sound effects">
+          <span class="eq-bars" aria-hidden="true">
+            <span class="eq-bar"></span>
+            <span class="eq-bar"></span>
+            <span class="eq-bar"></span>
+          </span>
+          <svg class="icon-muted" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+            <line x1="23" y1="9" x2="17" y2="15"></line>
+            <line x1="17" y1="9" x2="23" y2="15"></line>
           </svg>
         </button>
       </div>
     </header>
 
-    <!-- Stage Viewport -->
-    <main class="stage-viewport" id="stage-viewport">
-      <!-- STAGE 1: Opening Title -->
-      <section class="stage is-active" data-stage="0" aria-label="Opening">
-        <div class="stage-inner center-stack">
-          <p class="eyebrow" id="intro-eyebrow"></p>
-          <div class="glass-monogram tilt-surface" data-tilt>
-            <span class="monogram-ring"></span>
-            <span class="monogram-letter" id="intro-monogram">M</span>
-          </div>
-          <h1 class="display-title" id="intro-headline"></h1>
-          <p class="milestone-tag" id="intro-milestone"></p>
-          <p class="body-copy narrow" id="intro-subtitle"></p>
-          <button class="amber-btn" id="start-btn" type="button">
-            <span id="intro-cta">Begin Screening</span>
-            <svg viewBox="0 0 20 20" class="btn-arrow">
-              <path
-                d="M4 10h12M11 5l5 5-5 5"
-                fill="none"
-                stroke="currentColor"
-                stroke-width="1.6"
-                stroke-linecap="round"
-                stroke-linejoin="round"
-              />
+    <!-- 7-Slide Stage -->
+    <div id="slides-stage">
+      <!-- SLIDE 01/07 — Opening Screen -->
+      <section class="slide slide-1 is-active" data-slide="1" aria-label="Opening">
+        <div class="monogram-wrap">
+          <div class="monogram-pulse-ring" aria-hidden="true"></div>
+          <div id="s1-monogram" class="monogram-medallion">R</div>
+        </div>
+        <div class="s1-copy">
+          <span id="s1-eyebrow" class="eyebrow"></span>
+          <h1 id="s1-heading" class="heading-serif s1-heading"></h1>
+          <p id="s1-subheading" class="subtext-clean"></p>
+        </div>
+        <button id="btn-start" class="btn-maroon" type="button"></button>
+      </section>
+
+      <!-- SLIDE 02/07 — Memories Section (4 Swipeable Polaroid Cards) -->
+      <section class="slide slide-2" data-slide="2" aria-label="Memories">
+        <header class="slide-header">
+          <span id="s2-eyebrow" class="eyebrow"></span>
+          <h2 id="s2-heading" class="heading-serif"></h2>
+          <p id="s2-subheading" class="subtext-clean"></p>
+        </header>
+
+        <div id="polaroid-deck" class="polaroid-deck-stage" aria-label="Signature memories card deck"></div>
+
+        <div class="deck-controls">
+          <button id="deck-prev" class="deck-arrow" type="button" aria-label="Previous memory card">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="15 18 9 12 15 6"></polyline>
+            </svg>
+          </button>
+          <div id="deck-dots" class="deck-dots"></div>
+          <span id="deck-count" class="deck-count">1/4</span>
+          <button id="deck-next" class="deck-arrow" type="button" aria-label="Next memory card">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="9 18 15 12 9 6"></polyline>
             </svg>
           </button>
         </div>
       </section>
 
-      <!-- STAGE 2: Hold-to-Unlock Aura Ring -->
-      <section class="stage" data-stage="1" aria-label="Dim the Lights">
-        <div class="stage-inner center-stack">
-          <p class="eyebrow" id="hold-eyebrow"></p>
-          <h2 class="section-title" id="hold-title"></h2>
-          <p class="body-copy narrow" id="hold-instruction"></p>
+      <!-- SLIDE 03/07 — Wish Section (Interactive Taper Candle) -->
+      <section class="slide slide-3" data-slide="3" aria-label="Make a Wish">
+        <header class="slide-header">
+          <span id="s3-eyebrow" class="eyebrow"></span>
+          <h2 id="s3-heading" class="heading-serif"></h2>
+          <p id="s3-subheading" class="subtext-clean"></p>
+        </header>
 
-          <div
-            class="aura-hold-wrap"
-            id="aura-hold-target"
-            data-no-swipe
-            role="button"
-            tabindex="0"
-            aria-label="Thodi der dabaye rakhein"
-          >
-            <svg class="aura-svg" viewBox="0 0 180 180">
-              <circle class="aura-track" cx="90" cy="90" r="72" />
-              <circle class="aura-progress" id="aura-progress" cx="90" cy="90" r="72" />
+        <div class="candle-stage">
+          <div class="candle-scene">
+            <div id="candle-glow" class="candle-glow" aria-hidden="true"></div>
+            <canvas id="candle-physics-canvas" class="candle-physics-canvas" width="240" height="240" aria-hidden="true"></canvas>
+            <svg class="taper-wick" width="12" height="14" viewBox="0 0 12 14" aria-hidden="true">
+              <path d="M6 14 Q5 7 7 2" fill="none" stroke="#36221A" stroke-width="2" stroke-linecap="round" />
             </svg>
-            <div class="aura-core" id="aura-core">
-              <span class="aura-label" id="aura-status">HOLD</span>
+            <div class="taper-candle">
+              <div class="taper-drip"></div>
             </div>
-          </div>
-
-          <p class="micro-hint" id="hold-feedback"></p>
-        </div>
-      </section>
-
-      <!-- STAGE 3: Polaroid Memory Carousel -->
-      <section class="stage" data-stage="2" aria-label="Chhoti Yaadein">
-        <div class="stage-inner reel-layout">
-          <div class="stage-head">
-            <p class="eyebrow" id="reel-eyebrow"></p>
-            <h2 class="section-title" id="reel-title"></h2>
-            <p class="body-copy" id="reel-subtitle"></p>
-          </div>
-
-          <div class="film-strip-shell polaroid-shell tilt-surface" data-tilt data-no-swipe>
-            <div class="film-viewport" id="film-viewport">
-              <div class="film-track" id="film-track"></div>
-            </div>
-          </div>
-
-          <div class="reel-controls" data-no-swipe>
-            <button class="reel-arrow-btn" id="reel-prev" type="button" aria-label="Previous memory">
-              <svg viewBox="0 0 20 20" class="reel-arrow-svg" aria-hidden="true">
-                <path d="M12.5 4.5L7 10l5.5 5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
-              </svg>
-            </button>
-            <div class="reel-dots-group">
-              <div class="reel-dots" id="reel-dots" aria-hidden="true"></div>
-              <span class="frame-readout" id="reel-readout">1 / 4</span>
-            </div>
-            <button class="reel-arrow-btn" id="reel-next" type="button" aria-label="Next memory">
-              <svg viewBox="0 0 20 20" class="reel-arrow-svg" aria-hidden="true">
-                <path d="M7.5 4.5L13 10l-5.5 5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
-              </svg>
-            </button>
-          </div>
-        </div>
-      </section>
-
-      <!-- STAGE 4: 3D Flippable Scene Card -->
-      <section class="stage" data-stage="3" aria-label="Director's Cut Card">
-        <div class="stage-inner center-stack">
-          <p class="eyebrow" id="flip-eyebrow"></p>
-          <h2 class="section-title" id="flip-title"></h2>
-          <p class="micro-hint" id="flip-instruction"></p>
-
-          <div
-            class="flip-scene tilt-surface"
-            id="flip-card-trigger"
-            data-tilt
-            data-no-swipe
-            role="button"
-            tabindex="0"
-            aria-label="Tap to flip keepsake card"
-          >
-            <div class="flip-card" id="flip-card">
-              <div class="flip-face flip-front">
-                <div class="flip-art" id="flip-art"></div>
-                <div class="flip-front-overlay">
-                  <span class="flip-badge" id="flip-front-label"></span>
-                  <h3 class="flip-front-title" id="flip-front-title"></h3>
-                </div>
-              </div>
-              <div class="flip-face flip-back">
-                <span class="flip-badge" id="flip-back-heading"></span>
-                <blockquote class="flip-quote" id="flip-back-quote"></blockquote>
-                <span class="micro-hint" id="flip-back-footer"></span>
-              </div>
+            <div class="brass-holder" aria-hidden="true">
+              <div class="brass-collar"></div>
+              <div class="brass-dish"></div>
             </div>
           </div>
         </div>
-      </section>
 
-      <!-- STAGE 5: Real Mic Candle Blow -->
-      <section class="stage" data-stage="4" aria-label="Birthday Candle">
-        <div class="stage-inner center-stack">
-          <p class="eyebrow" id="candle-eyebrow"></p>
-          <h2 class="section-title" id="candle-title"></h2>
-          <p class="body-copy narrow" id="candle-subtitle"></p>
-
-          <div class="candle-stage" data-no-swipe>
-            <div class="candle-aura" id="candle-aura"></div>
-            <div
-              class="candle-interactive"
-              id="candle-hold-zone"
-              role="button"
-              tabindex="0"
-              aria-label="Hold flame for 2 seconds to blow out candle"
-            >
-              <div class="smoke-group" id="smoke-group" aria-hidden="true">
-                <span class="smoke-wisp w1"></span>
-                <span class="smoke-wisp w2"></span>
-                <span class="smoke-wisp w3"></span>
-                <span class="smoke-wisp w4"></span>
-                <span class="smoke-wisp w5"></span>
-              </div>
-              <div class="flame-idle">
-                <div class="flame-wrap" id="flame-wrap">
-                  <div class="flame-outer"></div>
-                  <div class="flame-inner"></div>
-                </div>
-              </div>
-              <div class="wick" id="candle-wick"></div>
-              <div class="candle-body">
-                <div class="candle-drip"></div>
-              </div>
-            </div>
-          </div>
-
-          <div class="candle-controls" id="candle-controls" data-no-swipe>
-            <button class="amber-btn compact" id="mic-enable-btn" type="button">
-              <span id="mic-btn-text">Enable Candle Mic</span>
-            </button>
-            <div class="breath-meter-wrap" id="breath-meter-wrap">
-              <span class="breath-label" id="candle-status-text"></span>
-              <div class="breath-bar">
-                <div class="breath-fill" id="breath-fill"></div>
-              </div>
-            </div>
-          </div>
-          <p class="wish-quote hidden" id="wish-quote"></p>
-        </div>
-      </section>
-
-      <!-- STAGE 6: Interactive Balloon Gift Reveal -->
-      <section class="stage" data-stage="5" aria-label="Birthday Balloons">
-        <div class="stage-inner center-stack">
-          <p class="eyebrow" id="balloon-eyebrow"></p>
-          <h2 class="section-title" id="balloon-title"></h2>
-          <p class="micro-hint" id="balloon-instruction"></p>
-
-          <div class="balloon-arena" id="balloon-arena" data-no-swipe>
-            <div class="balloon-cluster" id="balloon-cluster"></div>
-
-            <div class="gift-reveal-card hidden" id="gift-reveal-card">
-              <span class="voucher-badge" id="gift-badge"></span>
-              <h3 class="voucher-title" id="gift-reveal-title"></h3>
-              <p class="voucher-detail" id="gift-reveal-detail"></p>
-              <span class="voucher-code" id="gift-code"></span>
-            </div>
-          </div>
-          <p class="micro-hint" id="balloon-progress-label"></p>
-        </div>
-      </section>
-
-      <!-- STAGE 7: Wax-Seal Letter Reveal -->
-      <section class="stage" data-stage="6" aria-label="Wax Seal Letter">
-        <div class="stage-inner center-stack">
-          <p class="eyebrow" id="letter-eyebrow"></p>
-          <h2 class="section-title" id="letter-title"></h2>
-          <p class="micro-hint" id="letter-instruction"></p>
-
-          <div class="envelope-stage" data-no-swipe>
-            <div class="wax-envelope" id="wax-envelope">
-              <div class="envelope-flap"></div>
-              <button
-                class="wax-seal-btn"
-                id="wax-seal-btn"
-                type="button"
-                aria-label="Break wax seal to open letter"
-              >
-                <span class="wax-rim"></span>
-                <span class="wax-initial" id="wax-initial">M</span>
-              </button>
-            </div>
-
-            <article class="linen-letter hidden" id="linen-letter">
-              <div class="letter-head">
-                <span class="letter-salutation" id="letter-heading"></span>
-                <span class="letter-date" id="letter-date"></span>
-              </div>
-              <div class="letter-body" id="letter-paragraphs"></div>
-              <div class="letter-foot">
-                <span class="letter-closing" id="letter-closing"></span>
-                <strong class="letter-sign" id="letter-signature"></strong>
-              </div>
-            </article>
-          </div>
-        </div>
-      </section>
-
-      <!-- STAGE 8: Emotional Peak-End Encore Finale -->
-      <section class="stage" data-stage="7" aria-label="Finale">
-        <div class="stage-inner center-stack finale-stack">
-          <p class="eyebrow" id="finale-eyebrow"></p>
-          <h2 class="display-title small" id="finale-title"></h2>
-          <p class="body-copy narrow" id="finale-subtitle"></p>
-
-          <div
-            class="cake-stage"
-            id="cake-stage"
-            data-no-swipe
-            role="button"
-            tabindex="0"
-            aria-label="Tap to cut the birthday cake"
-          >
-            <svg viewBox="0 0 220 156" class="cake-svg" aria-hidden="true">
-              <defs>
-                <radialGradient id="cakeCandleGlow" cx="50%" cy="50%" r="50%">
-                  <stop offset="0%" stop-color="#FFE4A3" stop-opacity="0.85" />
-                  <stop offset="55%" stop-color="#C59B5F" stop-opacity="0.28" />
-                  <stop offset="100%" stop-color="#C59B5F" stop-opacity="0" />
-                </radialGradient>
-                <linearGradient id="cakeGoldStroke" x1="0" y1="0" x2="1" y2="0">
-                  <stop offset="0%" stop-color="#B08448" />
-                  <stop offset="50%" stop-color="#D4AD72" />
-                  <stop offset="100%" stop-color="#9B723A" />
-                </linearGradient>
-              </defs>
-              <!-- Delicate botanical hairlines under plate -->
-              <path d="M36 138 Q110 147 184 138" fill="none" stroke="url(#cakeGoldStroke)" stroke-width="0.9" stroke-opacity="0.55" />
-              <path d="M58 144 Q110 149 162 144" fill="none" stroke="#7A2E3A" stroke-width="0.7" stroke-opacity="0.35" />
-              <!-- Fine-line editorial plate -->
-              <ellipse cx="110" cy="128" rx="84" ry="11" fill="#FFFDF9" fill-opacity="0.75" stroke="url(#cakeGoldStroke)" stroke-width="1.3" />
-              <ellipse cx="110" cy="127.5" rx="68" ry="7.5" fill="none" stroke="#7A2E3A" stroke-width="0.75" stroke-opacity="0.35" />
-
-              <!-- Main Cake Body (Fine-line ivory + maroon + gold editorial art) -->
-              <path d="M50 76 L50 116 Q110 129 144 121 L144 79 Z" fill="#FFFDF9" fill-opacity="0.9" stroke="#7A2E3A" stroke-width="1.4" stroke-linejoin="round" />
-              <ellipse cx="110" cy="76" rx="60" ry="13.5" fill="#FAF2E6" stroke="#7A2E3A" stroke-width="1.4" />
-              <!-- Scalloped icing & botanical gold garland -->
-              <path d="M50 86 Q62 94 74 87 Q86 95 98 88 Q110 96 122 88 Q134 95 144 88" fill="none" stroke="url(#cakeGoldStroke)" stroke-width="1.3" stroke-linecap="round" />
-              <path d="M50 104 Q102 115 144 106" fill="none" stroke="#7A2E3A" stroke-width="1" stroke-dasharray="2.5 3.5" stroke-opacity="0.65" />
-              <!-- Tiny delicate floral sprig on cake top -->
-              <path d="M84 74 Q94 69 102 74" fill="none" stroke="url(#cakeGoldStroke)" stroke-width="1" stroke-linecap="round" />
-              <circle cx="88" cy="72" r="1.8" fill="#7A2E3A" opacity="0.75" />
-              <circle cx="96" cy="71" r="1.5" fill="#C59B5F" opacity="0.9" />
-
-              <!-- Cuttable Right Slice (Fine-line editorial) -->
-              <g id="cake-slice">
-                <path d="M144 79 L144 121 Q163 117 170 113 L170 76 Z" fill="#F8EFE2" stroke="#7A2E3A" stroke-width="1.35" stroke-linejoin="round" />
-                <path d="M144 79 L170 76 L110 76 Z" fill="#FFFDF9" stroke="#7A2E3A" stroke-width="1.2" stroke-linejoin="round" />
-                <path d="M144 88 Q158 91 170 85" fill="none" stroke="url(#cakeGoldStroke)" stroke-width="1.2" stroke-linecap="round" />
-                <path d="M144 106 Q159 103 170 98" fill="none" stroke="#7A2E3A" stroke-width="1" stroke-dasharray="2.5 3.5" stroke-opacity="0.65" />
-              </g>
-
-              <!-- Fine-line Candle & Warm Animated Glow -->
-              <circle class="cake-glow-halo" cx="110" cy="36" r="22" fill="url(#cakeCandleGlow)" />
-              <rect x="107.5" y="49" width="5" height="23" rx="2.5" fill="#FFFDF9" stroke="url(#cakeGoldStroke)" stroke-width="1.2" />
-              <path d="M107.5 56 L112.5 59 M107.5 63 L112.5 66" stroke="#7A2E3A" stroke-width="0.9" stroke-opacity="0.55" />
-              <line x1="110" y1="45" x2="110" y2="49" stroke="#2C1E1A" stroke-width="1.2" stroke-linecap="round" />
-              <path class="cake-flame" d="M110 31 C113.5 36 114 41.5 110 44.5 C106 41.5 106.5 36 110 31 Z" fill="#FFB84D" stroke="#C59B5F" stroke-width="0.8" />
-              <path class="cake-flame-core" d="M110 36 C111.5 38.5 111.5 41.5 110 43 C108.5 41.5 108.5 38.5 110 36 Z" fill="#FFF7DC" />
-
-              <!-- Fine-line Knife -->
-              <g id="cake-knife" opacity="0">
-                <path d="M150 22 L153.5 76 L146.5 76 Z" fill="#FFFDF9" stroke="url(#cakeGoldStroke)" stroke-width="1.2" />
-                <rect x="148.5" y="9" width="3" height="14" rx="1.5" fill="#7A2E3A" />
-              </g>
-            </svg>
-            <span class="micro-hint cake-hint" id="cake-hint">Tap to Cut the Cake</span>
-          </div>
-
-          <button class="encore-medallion hidden" id="encore-reveal-btn" type="button" data-no-swipe>
-            <span class="encore-pulse"></span>
-            <span class="encore-text" id="encore-btn-label">One Last Thing — Tap to Reveal</span>
+        <div id="s3-controls" class="wish-controls-wrap">
+          <button id="btn-mic-wish" class="btn-maroon btn-make-wish" type="button">
+            <div id="mic-breath-bar" class="wish-btn-progress" aria-hidden="true"></div>
+            <span id="btn-mic-label">Mic On Karein &amp; Phoonk Maarein 🎙️</span>
           </button>
-
-          <div class="finale-plaque tilt-surface hidden" id="finale-plaque" data-tilt data-no-swipe>
-            <span class="plaque-badge" id="finale-postscript-label">A FINAL PROMISE</span>
-            <blockquote class="plaque-postscript" id="finale-postscript"></blockquote>
-            <div class="credits-glass compact" id="credits-list"></div>
-          </div>
-
-          <div class="finale-actions" data-no-swipe>
-            <button class="amber-btn compact hidden" id="save-keepsake-btn" type="button">
-              <span id="save-card-label">Save 9:16 Keepsake</span>
-            </button>
-            <button class="ghost-btn replay-btn hidden" id="replay-btn" type="button">
-              Replay Screening
-            </button>
-          </div>
+          <button id="btn-hold-blow" class="mic-link-btn" type="button">Mic issue? Yahan hold karke blow karein</button>
         </div>
       </section>
-    </main>
 
-    <!-- Bottom Navigation Chrome -->
-    <footer class="bottom-bar">
-      <button class="nav-btn" id="prev-stage-btn" type="button" aria-label="Previous scene">
-        Prev
-      </button>
-      <div class="progress-dots" id="progress-dots" role="tablist" aria-label="Scenes"></div>
-      <button class="nav-btn primary" id="next-stage-btn" type="button" aria-label="Next scene">
-        Next
-      </button>
+      <!-- SLIDE 04/07 — Balloon Section -->
+      <section class="slide slide-4" data-slide="4" aria-label="Three Balloons">
+        <header class="slide-header">
+          <span id="s4-eyebrow" class="eyebrow"></span>
+          <h2 id="s4-heading" class="heading-serif"></h2>
+          <p id="s4-subheading" class="subtext-clean"></p>
+        </header>
+
+        <div id="balloon-stage" class="balloon-stage"></div>
+        <div id="balloon-messages" class="balloon-messages"></div>
+      </section>
+
+      <!-- SLIDE 05/07 — VIP Birthday Pass -->
+      <section class="slide slide-5" data-slide="5" aria-label="VIP Birthday Pass">
+        <article class="vip-ticket">
+          <div id="vip-stamp" class="vip-stamp" aria-hidden="true">ACTIVATED ✓</div>
+
+          <div class="vip-upper">
+            <span id="s5-eyebrow" class="eyebrow"></span>
+            <h2 id="s5-heading" class="heading-serif vip-heading"></h2>
+            <p id="s5-subheading" class="subtext-clean"></p>
+            <ul id="vip-perks" class="vip-perks"></ul>
+          </div>
+
+          <div class="vip-perforation" aria-hidden="true">
+            <span class="ticket-notch left"></span>
+            <div class="ticket-dotted-line"></div>
+            <span class="ticket-notch right"></span>
+          </div>
+
+          <div class="vip-stub">
+            <p id="s5-footer" class="vip-footer-note"></p>
+            <button id="btn-activate-vip" class="btn-maroon btn-vip-activate" type="button"></button>
+          </div>
+        </article>
+      </section>
+
+      <!-- SLIDE 06/07 — Letter Section -->
+      <section class="slide slide-6" data-slide="6" aria-label="A Note For Maa">
+        <div id="s6-envelope-stage" class="envelope-stage">
+          <div id="envelope-box" class="envelope-box">
+            <div class="envelope-pocket"></div>
+            <div id="envelope-flap" class="envelope-flap">
+              <div class="envelope-flap-shape"></div>
+            </div>
+            <button id="wax-seal-btn" class="wax-seal-btn" type="button" aria-label="Tap wax seal to open">
+              <svg class="wax-seal-svg" viewBox="0 0 72 72" aria-hidden="true">
+                <defs>
+                  <radialGradient id="maroonWax" cx="35%" cy="28%" r="72%">
+                    <stop offset="0%" stop-color="#9A3142" />
+                    <stop offset="58%" stop-color="#6E1E2B" />
+                    <stop offset="100%" stop-color="#450F18" />
+                  </radialGradient>
+                </defs>
+                <path
+                  d="M36 4 C42 3, 47 7, 53 7 C59 8, 63 14, 66 20 C69 26, 66 32, 68 38 C69 45, 65 51, 61 57 C57 63, 50 64, 44 67 C37 69, 31 66, 24 66 C17 65, 12 60, 8 54 C4 48, 6 41, 4 34 C3 27, 7 21, 10 15 C14 9, 21 8, 27 5 C31 4, 33 4, 36 4 Z"
+                  fill="url(#maroonWax)"
+                />
+                <circle cx="36" cy="36" r="21" fill="none" stroke="rgba(217,186,132,0.45)" stroke-width="1.1" />
+              </svg>
+              <span id="wax-seal-initial" class="wax-seal-initial">R</span>
+            </button>
+          </div>
+          <p id="s6-envelope-prompt" class="envelope-prompt"></p>
+        </div>
+
+        <article id="s6-note-card" class="note-card">
+          <span id="s6-eyebrow" class="eyebrow"></span>
+          <h2 id="s6-heading" class="heading-serif note-heading"></h2>
+          <p id="s6-body" class="note-body"></p>
+        </article>
+      </section>
+
+      <!-- SLIDE 07/07 — Final Screen (Interactive Cake Cut -> Wrap-Up Keepsake) -->
+      <section class="slide slide-7" data-slide="7" aria-label="Birthday Cake and Wrap-Up">
+        <div id="s7-cake-stage" class="cake-stage">
+          <button id="btn-cut-cake" class="cake-svg-btn" type="button" aria-label="Tap cake to cut">
+            <svg width="210" height="210" viewBox="0 0 220 220" fill="none" aria-hidden="true">
+              <!-- Candle Flame -->
+              <g class="cake-flame-anim">
+                <path d="M110 18 C117 28, 118 38, 110 44 C102 38, 103 28, 110 18 Z" fill="#F4A842" />
+                <path d="M110 26 C113 32, 113 38, 110 42 C107 38, 107 32, 110 26 Z" fill="#FFF7D6" />
+              </g>
+              <!-- Candle Stick -->
+              <rect x="105" y="45" width="10" height="28" rx="3" fill="#FAF3E7" stroke="#B8925A" stroke-width="1.4" />
+              <line x1="110" y1="42" x2="110" y2="45" stroke="#4E121D" stroke-width="1.6" />
+              <!-- Top Tier -->
+              <rect x="64" y="73" width="92" height="44" rx="10" fill="#FFFDF9" stroke="#B8925A" stroke-width="1.5" />
+              <path d="M64 88 Q79 98 94 88 T124 88 T156 88" stroke="#6E1E2B" stroke-width="1.4" fill="none" stroke-linecap="round" />
+              <circle cx="84" cy="102" r="2.2" fill="#B8925A" />
+              <circle cx="110" cy="102" r="2.2" fill="#6E1E2B" />
+              <circle cx="136" cy="102" r="2.2" fill="#B8925A" />
+              <!-- Bottom Tier -->
+              <rect x="42" y="117" width="136" height="54" rx="12" fill="#FAF3E7" stroke="#B8925A" stroke-width="1.5" />
+              <path d="M42 135 Q59 146 76 135 T110 135 T144 135 T178 135" stroke="#B8925A" stroke-width="1.4" fill="none" stroke-linecap="round" />
+              <path d="M98 152 C98 147, 106 147, 106 151 C106 147, 114 147, 114 152 C114 158, 106 162, 106 162 C106 162, 98 158, 98 152 Z" fill="#6E1E2B" opacity="0.85" />
+              <!-- Editorial Cake Stand -->
+              <ellipse cx="110" cy="174" rx="84" ry="8" fill="#EFE4D2" stroke="#B8925A" stroke-width="1.5" />
+              <path d="M96 182 L92 198 H128 L124 182" stroke="#B8925A" stroke-width="1.5" fill="#F6EBDA" />
+              <line x1="74" y1="198" x2="146" y2="198" stroke="#B8925A" stroke-width="2" stroke-linecap="round" />
+            </svg>
+          </button>
+          <p id="s7-cake-prompt" class="cake-prompt"></p>
+        </div>
+
+        <div id="s7-keepsake-stage" class="keepsake-stage">
+          <article class="keepsake-card">
+            <span id="s7-eyebrow" class="eyebrow"></span>
+            <h2 id="s7-heading" class="heading-serif keepsake-heading"></h2>
+            <p id="s7-subheading" class="subtext-clean"></p>
+            <footer class="keepsake-footer">
+              <span id="s7-signoff" class="keepsake-signoff"></span>
+              <span id="s7-date" class="keepsake-date"></span>
+            </footer>
+          </article>
+
+          <div id="s7-screenshot-hint" class="screenshot-pill"></div>
+
+          <button id="btn-replay" class="btn-outline-gold" type="button">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="1 4 1 10 7 10"></polyline>
+              <path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"></path>
+            </svg>
+            <span id="s7-replay-label">Phir Se Dekhein</span>
+          </button>
+        </div>
+      </section>
+    </div>
+
+    <!-- Bottom Navigation Bar -->
+    <footer id="bottom-chrome">
+      <button id="btn-prev" class="nav-text-btn is-hidden" type="button">PREV</button>
+      <div id="pagination-dots" class="pagination-dots" aria-label="Slide indicators"></div>
+      <button id="btn-next" class="nav-text-btn" type="button">NEXT</button>
     </footer>
-
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
-    <script src="config.js?v=7"></script>
-    <script src="app.js?v=7"></script>
-  </body>
+  </main>
+</body>
 </html>
