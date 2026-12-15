@@ -130,11 +130,11 @@ class CandlePhysicsEngine {
 
     if (this.isLit) {
       // 2. Thermal cooling vs combustion recovery
-      if (this.smoothWind >= 0.22) {
-        const drainRate = 0.55 + Math.pow(this.smoothWind, 1.25) * 1.15;
+      if (this.smoothWind >= 0.14) {
+        const drainRate = 1.35 + Math.pow(this.smoothWind, 1.1) * 1.8;
         this.heat = Math.max(0, this.heat - drainRate * dt);
       } else {
-        this.heat = Math.min(1, this.heat + 0.65 * dt);
+        this.heat = Math.min(1, this.heat + 0.25 * dt);
       }
 
       if (typeof this.onThermalChange === "function") {

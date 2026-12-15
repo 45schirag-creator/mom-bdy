@@ -186,6 +186,11 @@
     if (!nextEl) return;
 
     const direction = targetNum > prevNum ? 1 : -1;
+    if (targetNum === 3 && !wishDone) {
+      audioEngine.softDuck(0.08);
+    } else if (prevNum === 3) {
+      audioEngine.restoreVolume();
+    }
     isTransitioning = true;
     onSlideLeave(prevNum);
 
@@ -661,7 +666,7 @@
       micFreqData = new Uint8Array(analyser.frequencyBinCount);
       micTimeData = new Uint8Array(analyser.fftSize);
       const calibSamples = [];
-      let baseline = 14;
+      let baseline = 4;
       let calibrated = false;
       let emaDelta = 0;
       const startTs = performance.now();
@@ -694,7 +699,7 @@
           if ((calibSamples.length >= 16 && elapsed >= 420) || elapsed >= 1100) {
             if (calibSamples.length > 0) {
               const sorted = calibSamples.slice().sort((a, b) => a - b);
-              baseline = Math.max(8, sorted[Math.min(sorted.length - 1, Math.floor(sorted.length * 0.6))]);
+              baseline = Math.max(1.5, sorted[Math.min(sorted.length - 1, Math.floor(sorted.length * 0.5))]);
             }
             calibrated = true;
             btnMicLabel.textContent = formatCopy(s3.micListeningText || "Mic On Hai — Phoonk Maarein 🎙️");
@@ -707,13 +712,13 @@
           const rawDelta = Math.max(0, combinedEnergy - baseline);
           emaDelta = emaDelta * 0.45 + rawDelta * 0.55;
 
-          const flickerThresh = Math.max(7, baseline * 0.25);
-          if (emaDelta < flickerThresh * 0.55 && combinedEnergy > 0.4) {
+          const flickerThresh = Math.max(1.8, baseline * 0.25);
+          if (emaDelta < flickerThresh * 0.5 && combinedEnergy > 0.2) {
             baseline = baseline * 0.985 + combinedEnergy * 0.015;
           }
 
           const wind = emaDelta > flickerThresh
-            ? Math.min(1, (emaDelta - flickerThresh * 0.65) / 22)
+            ? Math.min(1, (emaDelta - flickerThresh * 0.4) / 8)
             : 0;
           candlePhysics.setWind(wind);
         }
