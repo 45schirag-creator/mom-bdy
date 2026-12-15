@@ -59,7 +59,7 @@ const CONFIG = {
     subheading: "Aur please, is baar wish apne liye maangna. Har baar hum sabke liye nahi!",
     micCtaText: "Mic On Karein & Phoonk Maarein 🎙️",
     micListeningText: "Mic On Hai — Phoonk Maarein 🎙️",
-    holdFallbackText: "Mic issue? Yahan hold karke blow karein",
+    holdFallbackText: "Ya yahan tap karke bujhayein",
     doneHeading: "Wish Maang Li?",
     doneSubheading: "Bas ab universe se request hai ki iss baar pending wishes bhi clear ho jaayein. ❤️"
   },

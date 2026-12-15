@@ -169,13 +169,6 @@
   function onSlideEnter(slideNum) {
     if (slideNum === 3 && !wishDone) {
       if (candlePhysics) candlePhysics.start();
-      if (navigator.permissions && navigator.permissions.query) {
-        navigator.permissions.query({ name: "microphone" }).then((res) => {
-          if (res.state === "granted" && currentSlide === 3 && !wishDone) {
-            startSlide3Mic(true);
-          }
-        }).catch(() => {});
-      }
     }
     if (slideNum === 4 && poppedIds.size < ((CFG.slide4 && CFG.slide4.balloons) || []).length) {
       audioEngine.softDuck(0.14);
@@ -578,67 +571,43 @@
       }
     });
 
-    // Primary button: opens & listens to mic (does NOT cheat-blow on click!)
+    // Primary button: initializes AudioContext + mic directly inside user gesture
     btnMic.addEventListener("click", () => {
       if (wishDone) return;
-      if (micCtx && micCtx.state === "suspended") {
-        micCtx.resume().catch(() => {});
-      }
-      startSlide3Mic(false);
+      startSlide3Mic();
     });
 
-    // Secondary discreet fallback: press & hold feeds smooth wind into real physics engine
-    let holdStartTs = 0;
-    const startHold = (e) => {
+    // Seamless 1-tap fallback: triggers the exact same physics extinguish animation
+    btnHoldBlow.addEventListener("click", () => {
       if (wishDone) return;
-      if (e.type === "pointerdown") e.preventDefault();
-      if (btnHoldBlow.setPointerCapture) {
-        try {
-          btnHoldBlow.setPointerCapture(e.pointerId);
-        } catch (_) {}
-      }
       holdBlowActive = true;
-      holdStartTs = performance.now();
       if (candlePhysics) {
         candlePhysics.start();
         candlePhysics.setWind(1.0);
+        setTimeout(() => {
+          if (!wishDone) completeSlide3Wish();
+        }, 420);
+      } else {
+        completeSlide3Wish();
       }
-    };
-
-    const endHold = () => {
-      if (!holdBlowActive) return;
-      holdBlowActive = false;
-      if (!wishDone && candlePhysics) {
-        candlePhysics.setWind(0);
-        const heldMs = performance.now() - holdStartTs;
-        if (heldMs < 350) {
-          btnHoldBlow.textContent = "Hold karke rakhein jab tak flame na bhuje";
-          setTimeout(() => {
-            if (!wishDone && btnHoldBlow) {
-              btnHoldBlow.textContent = formatCopy(s3.holdFallbackText || "Mic issue? Yahan hold karke blow karein");
-            }
-          }, 1600);
-        }
-      }
-    };
-
-    btnHoldBlow.addEventListener("pointerdown", startHold);
-    btnHoldBlow.addEventListener("pointerup", endHold);
-    btnHoldBlow.addEventListener("pointercancel", endHold);
-    btnHoldBlow.addEventListener("pointerleave", endHold);
+    });
   }
 
-  async function startSlide3Mic(silentAttempt) {
+  async function startSlide3Mic() {
     const s3 = CFG.slide3 || {};
     const btnMicLabel = document.getElementById("btn-mic-label");
     if (micStream || wishDone) return;
 
     if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-      btnMicLabel.textContent = "Mic unsupported — neeche hold option use karein";
+      btnMicLabel.textContent = "Mic unsupported — neeche tap karke bujhayein";
       return;
     }
 
     try {
+      const AudioCtx = window.AudioContext || window.webkitAudioContext;
+      const ctx = new AudioCtx();
+      if (ctx.state === "suspended") await ctx.resume();
+
       let stream;
       try {
         stream = await navigator.mediaDevices.getUserMedia({
@@ -651,64 +620,53 @@
       } catch (_) {
         stream = await navigator.mediaDevices.getUserMedia({ audio: true });
       }
+
       if (wishDone || currentSlide !== 3) {
         stream.getTracks().forEach((t) => t.stop());
+        ctx.close().catch(() => {});
         return;
       }
 
-      const AudioCtx = window.AudioContext || window.webkitAudioContext;
-      const ctx = new AudioCtx();
-      if (ctx.state === "suspended") await ctx.resume().catch(() => {});
-
       const src = ctx.createMediaStreamSource(stream);
       const analyser = ctx.createAnalyser();
-      analyser.fftSize = 1024;
-      analyser.smoothingTimeConstant = 0.4;
+      analyser.fftSize = 512;
+      analyser.smoothingTimeConstant = 0.25;
       src.connect(analyser);
 
       micStream = stream;
       micCtx = ctx;
       micAnalyser = analyser;
-      micFreqData = new Uint8Array(analyser.frequencyBinCount);
       micTimeData = new Uint8Array(analyser.fftSize);
-      const calibSamples = [];
-      let baseline = 4;
-      let calibrated = false;
-      let emaDelta = 0;
-      const startTs = performance.now();
 
-      // Softly duck background music so speaker output doesn't fight mic breath
-      audioEngine.softDuck(0.12);
+      const calibSamples = [];
+      let baselineRms = 2.0;
+      let calibrated = false;
+      let sustainMs = 0;
+      const startTs = performance.now();
+      let lastTs = startTs;
+
+      audioEngine.softDuck(0.08);
       btnMicLabel.textContent = "Mic tayyar ho raha hai...";
 
       const loop = (now) => {
         if (wishDone || !micAnalyser) return;
+        const dt = Math.min(50, Math.max(4, now - lastTs));
+        lastTs = now;
 
         micAnalyser.getByteTimeDomainData(micTimeData);
-        micAnalyser.getByteFrequencyData(micFreqData);
-
-        let low = 0;
-        for (let i = 1; i < 16; i++) low += micFreqData[i];
-        let hiss = 0;
-        for (let i = 20; i < 84; i++) hiss += micFreqData[i];
         let sq = 0;
-        for (let i = 0; i < micTimeData.length; i += 2) {
+        for (let i = 0; i < micTimeData.length; i++) {
           const d = micTimeData[i] - 128;
           sq += d * d;
         }
-        const rms = Math.sqrt(sq / (micTimeData.length / 2));
-        const combinedEnergy = (low / 15) * 0.55 + (hiss / 64) * 0.5 + rms * 0.9;
+        const rms = Math.sqrt(sq / micTimeData.length);
 
         if (!calibrated) {
-          if (combinedEnergy > 0.4) calibSamples.push(combinedEnergy);
-          const elapsed = now - startTs;
-          if ((calibSamples.length >= 12 && elapsed >= 350) || elapsed >= 900) {
+          if (rms > 0.1) calibSamples.push(rms);
+          if (now - startTs >= 300) {
             if (calibSamples.length > 0) {
-              const sorted = calibSamples.slice().sort((a, b) => a - b);
-              const p25 = sorted[Math.min(sorted.length - 1, Math.floor(sorted.length * 0.25))];
-              baseline = Math.min(18, Math.max(1.2, p25));
-            } else {
-              baseline = 2.5;
+              const avg = calibSamples.reduce((a, b) => a + b, 0) / calibSamples.length;
+              baselineRms = Math.min(14, Math.max(1.2, avg));
             }
             calibrated = true;
             btnMicLabel.textContent = formatCopy(s3.micListeningText || "Mic On Hai — Phoonk Maarein 🎙️");
@@ -717,19 +675,19 @@
           return;
         }
 
-        if (!holdBlowActive && candlePhysics) {
-          const rawDelta = Math.max(0, combinedEnergy - baseline);
-          emaDelta = emaDelta * 0.35 + rawDelta * 0.65;
-
-          const flickerThresh = Math.max(1.5, baseline * 0.22);
-          if (emaDelta < flickerThresh * 0.45 && combinedEnergy > 0.2) {
-            baseline = Math.min(18, baseline * 0.985 + combinedEnergy * 0.015);
+        const blowThresh = Math.max(2.2, baselineRms * 1.45);
+        if (rms > blowThresh) {
+          const wind = Math.min(1, (rms - blowThresh * 0.6) / 10);
+          if (candlePhysics) candlePhysics.setWind(wind);
+          sustainMs += dt;
+          if (sustainMs >= 160) {
+            if (candlePhysics) candlePhysics.setWind(1.0);
+            completeSlide3Wish();
+            return;
           }
-
-          const wind = emaDelta > flickerThresh
-            ? Math.min(1, (emaDelta - flickerThresh * 0.35) / 6.5)
-            : 0;
-          candlePhysics.setWind(wind);
+        } else {
+          sustainMs = Math.max(0, sustainMs - dt * 0.5);
+          if (candlePhysics && !holdBlowActive) candlePhysics.setWind(0);
         }
 
         micRaf = requestAnimationFrame(loop);
@@ -737,9 +695,7 @@
 
       micRaf = requestAnimationFrame(loop);
     } catch (_) {
-      btnMicLabel.textContent = silentAttempt
-        ? formatCopy(s3.micCtaText || "Mic On Karein & Phoonk Maarein 🎙️")
-        : "Mic permission blocked — neeche hold option use karein";
+      btnMicLabel.textContent = "Mic permission blocked — neeche tap karke bujhayein";
     }
   }
 
