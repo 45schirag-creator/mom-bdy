@@ -169,7 +169,13 @@
   function onSlideEnter(slideNum) {
     if (slideNum === 3 && !wishDone) {
       if (candlePhysics) candlePhysics.start();
-      startSlide3Mic(true);
+      if (navigator.permissions && navigator.permissions.query) {
+        navigator.permissions.query({ name: "microphone" }).then((res) => {
+          if (res.state === "granted" && currentSlide === 3 && !wishDone) {
+            startSlide3Mic(true);
+          }
+        }).catch(() => {});
+      }
     }
     if (slideNum === 4 && poppedIds.size < ((CFG.slide4 && CFG.slide4.balloons) || []).length) {
       audioEngine.softDuck(0.14);
@@ -595,7 +601,7 @@
       holdStartTs = performance.now();
       if (candlePhysics) {
         candlePhysics.start();
-        candlePhysics.setWind(0.88);
+        candlePhysics.setWind(1.0);
       }
     };
 
@@ -696,10 +702,13 @@
         if (!calibrated) {
           if (combinedEnergy > 0.4) calibSamples.push(combinedEnergy);
           const elapsed = now - startTs;
-          if ((calibSamples.length >= 16 && elapsed >= 420) || elapsed >= 1100) {
+          if ((calibSamples.length >= 12 && elapsed >= 350) || elapsed >= 900) {
             if (calibSamples.length > 0) {
               const sorted = calibSamples.slice().sort((a, b) => a - b);
-              baseline = Math.max(1.5, sorted[Math.min(sorted.length - 1, Math.floor(sorted.length * 0.5))]);
+              const p25 = sorted[Math.min(sorted.length - 1, Math.floor(sorted.length * 0.25))];
+              baseline = Math.min(18, Math.max(1.2, p25));
+            } else {
+              baseline = 2.5;
             }
             calibrated = true;
             btnMicLabel.textContent = formatCopy(s3.micListeningText || "Mic On Hai — Phoonk Maarein 🎙️");
@@ -710,15 +719,15 @@
 
         if (!holdBlowActive && candlePhysics) {
           const rawDelta = Math.max(0, combinedEnergy - baseline);
-          emaDelta = emaDelta * 0.45 + rawDelta * 0.55;
+          emaDelta = emaDelta * 0.35 + rawDelta * 0.65;
 
-          const flickerThresh = Math.max(1.8, baseline * 0.25);
-          if (emaDelta < flickerThresh * 0.5 && combinedEnergy > 0.2) {
-            baseline = baseline * 0.985 + combinedEnergy * 0.015;
+          const flickerThresh = Math.max(1.5, baseline * 0.22);
+          if (emaDelta < flickerThresh * 0.45 && combinedEnergy > 0.2) {
+            baseline = Math.min(18, baseline * 0.985 + combinedEnergy * 0.015);
           }
 
           const wind = emaDelta > flickerThresh
-            ? Math.min(1, (emaDelta - flickerThresh * 0.4) / 8)
+            ? Math.min(1, (emaDelta - flickerThresh * 0.35) / 6.5)
             : 0;
           candlePhysics.setWind(wind);
         }
