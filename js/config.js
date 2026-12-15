@@ -9,7 +9,7 @@
 
 const CONFIG = {
   momName: "Radhika",
-  senderName: "Yukti",
+  senderName: "Yukti & Deetya",
   birthdayDate: "26 December",
   monogram: "R",
   audioUrl: "assets/audio/janam_janam_maa.mp3",
@@ -24,14 +24,14 @@ const CONFIG = {
 
   slide1: {
     eyebrow: "A LITTLE SURPRISE FOR YOU ❤️",
-    heading: "Maa, Aaj Aapka Din Hai!",
+    heading: "Mumma, Aaj Aapka Din Hai!",
     subheading: "Toh aaj thoda relax kariye, baaki sab baad mein. Kuch plan kiya hai aapke liye!",
     ctaText: "Chalo Dekhte Hain! →"
   },
 
   slide2: {
     eyebrow: "LITTLE THINGS WE LOVE",
-    heading: "Maa Ki Kuch Signature Baatein!",
+    heading: "Mumma Ki Kuch Signature Baatein!",
     subheading: "Kuch aadatein toh aapki trademark hain. 😂",
     cards: [
       {
@@ -55,7 +55,7 @@ const CONFIG = {
 
   slide3: {
     eyebrow: "YOUR DAY, YOUR RULES",
-    heading: "Maa, Ek Wish Toh Banti Hai!",
+    heading: "Mumma, Ek Wish Toh Banti Hai!",
     subheading: "Aur please, is baar wish apne liye maangna. Har baar hum sabke liye nahi!",
     micCtaText: "Mic On Karein & Phoonk Maarein 🎙️",
     micListeningText: "Mic On Hai — Phoonk Maarein 🎙️",
@@ -110,15 +110,15 @@ const CONFIG = {
 
   slide6: {
     envelopePrompt: "Kholne ke liye seal par tap karein",
-    eyebrow: "JUST SOMETHING I WANTED TO SAY",
-    heading: "Maa, You Know What?",
-    body: "Kabhi-kabhi main aapko irritate karti hoon, kabhi argue bhi, but honestly, you're my favourite person to share literally everything with. Thank you for handling all my drama, listening to my random stories and always being there. Bas aise hi khush raho, apna dhyaan rakho aur apne liye bhi thoda time nikalo. Love you Maa! ❤️"
+    eyebrow: "JUST SOMETHING WE WANTED TO SAY",
+    heading: "Mumma, You Know What?",
+    body: "Kabhi-kabhi hum aapko irritate karte hain, kabhi argue bhi, but honestly, you're our favourite person to share literally everything with. Thank you for handling all our drama, listening to our random stories and always being there. Bas aise hi khush raho, apna dhyaan rakho aur apne liye bhi thoda time nikalo. Love you Mumma! ❤️"
   },
 
   slide7: {
     cakePrompt: "Cake par tap karke cut karein 🎂",
     eyebrow: "AND THAT'S A WRAP!",
-    heading: "Happiest Birthday, Maa! ❤️",
+    heading: "Happiest Birthday, Mumma! ❤️",
     subheading: "Bas aise hi haste raho, enjoy karo aur apni favourite wali life jiyo. You deserve all the happiness!",
     signOff: "Lots of love, {senderName} ❤️",
     screenshotHint: "Screenshot this keepsake 📸",
